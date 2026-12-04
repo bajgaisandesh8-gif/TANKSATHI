@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TankSathi — Services &amp; Providers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#102A43',
+        'brand-teal': '#0D9488',
+        'accent': '#5EEAD4',
+        'on-accent': '#102A43',
+        'esewa': '#60BB46',
+        'on-esewa': '#3C3C3C',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#F0F9FF',
+        'on-info-container': '#075985',
+        'light-primary': '#102A43',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2E8F0',
+        'light-on-primary-container': '#102A43',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="../landing/LandingPage.html" class="flex items-center gap-gutter-sm">
+          <span class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <i data-lucide="droplets" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+          </span>
+          <span class="font-title text-title-lg text-light-primary">TankSathi</span>
+        </a>
+        <div class="flex items-center gap-gutter-md">
+          <a href="../customer-dashboard/CustomerDashboard.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Dashboard</a>
+          <a href="../booking/BookingAndPayment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90">
+            <span>Book a Service</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-gutter-lg">
+      <div>
+        <h1 class="font-headline text-headline-lg text-light-primary">Discover Maintenance Services &amp; Providers</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant mt-1">Compare verified local providers across Kathmandu Valley. Unverified applicants are clearly labeled and never marked as verified.</p>
+      </div>
+
+      <!-- Search & Filters -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+        <label class="md:col-span-5 flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Search Provider or Area</span>
+          <div class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 text-light-outline absolute left-3.5 pointer-events-none" aria-hidden="true"></i>
+            <input type="search" placeholder="Search by provider name, Lalitpur, Baneshwor..." class="w-full rounded border border-light-outline-variant pl-10 pr-3.5 py-2 text-body-md focus:border-light-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+          </div>
+        </label>
+        <label class="md:col-span-3 flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Service Category</span>
+          <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md focus:border-light-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+            <option>All Categories</option>
+            <option>Water Tank Cleaning</option>
+            <option>Septic Tank Maintenance</option>
+          </select>
+        </label>
+        <label class="md:col-span-2 flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Location</span>
+          <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md focus:border-light-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+            <option>All Areas</option>
+            <option>Kathmandu</option>
+            <option>Lalitpur</option>
+            <option>Bhaktapur</option>
+          </select>
+        </label>
+        <label class="md:col-span-2 flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface">Availability</span>
+          <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md focus:border-light-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+            <option>Anytime</option>
+            <option>Available Today</option>
+            <option>This Week</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- Provider Cards + Detail Drawer Split -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Provider List -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <!-- Verified Provider 1 -->
+          <article class="bg-light-surface-container-lowest border-2 border-light-secondary rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-title text-title-lg text-light-primary">Himalayan CleanTank Services</h2>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Verified Provider</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Water Tank Cleaning • Overhead &amp; Underground</p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                <i data-lucide="star" class="w-3.5 h-3.5 text-warning" aria-hidden="true"></i>
+                <span>Rating: [Sample 4.8]</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> Lalitpur, Kathmandu</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> Available Tomorrow</div>
+              <div class="flex items-center gap-1.5 font-label text-light-on-surface tabular-nums"><i data-lucide="tag" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> From NPR 1,800</div>
+            </div>
+
+            <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+              <span class="font-body text-body-sm text-light-on-surface-variant">6-stage pressure &amp; UV-safe wash</span>
+              <a href="#detail-panel" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-90">View Profile</a>
+            </div>
+          </article>
+
+          <!-- Verified Provider 2 -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-title text-title-lg text-light-primary">Patan Vacuum &amp; Septic Works</h2>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Verified Provider</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Septic Tank Maintenance • Commercial &amp; Residential</p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface">
+                <i data-lucide="star" class="w-3.5 h-3.5 text-warning" aria-hidden="true"></i>
+                <span>Rating: [Sample 4.6]</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> Patan, Kirtipur</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> Available Today</div>
+              <div class="flex items-center gap-1.5 font-label text-light-on-surface tabular-nums"><i data-lucide="tag" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i> Quote / From NPR 3,500</div>
+            </div>
+
+            <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-2">
+              <span class="font-body text-body-sm text-light-on-surface-variant">5,000L vacuum tanker unit</span>
+              <a href="../booking/BookingAndPayment.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">View Profile</a>
+            </div>
+          </article>
+
+          <!-- Unverified Provider (Explicitly NOT marked verified) -->
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 class="font-title text-title-lg text-light-primary">Bhaktapur Tank Care</h2>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    <i data-lucide="clock" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span>Unverified — Pending Review</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Water Tank Cleaning</p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-light-surface-container-low font-label text-label-sm text-light-on-surface-variant">
+                <span>No Ratings Yet</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm text-body-sm text-light-on-surface-variant">
+              <div class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-light-outline" aria-hidden="true"></i> Bhaktapur</div>
+              <div class="flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-4 h-4 text-warning" aria-hidden="true"></i> Document check pending</div>
+              <div class="flex items-center gap-1.5 font-label text-light-on-surface tabular-nums">Quotation on request</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Service & Provider Detail Panel -->
+        <aside id="detail-panel" class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-light-outline-variant">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Service &amp; Provider Details</span>
+              <h2 class="font-headline text-headline-sm text-light-primary mt-0.5">Water Tank Cleaning</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Himalayan CleanTank Services</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+          </div>
+
+          <div>
+            <h3 class="font-label text-label-md text-light-primary mb-1">Service Description</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Comprehensive mechanical dewatering, sediment removal, high-pressure wall jetting, and safe food-grade sanitization for residential and commercial water tanks.</p>
+          </div>
+
+          <div>
+            <h3 class="font-label text-label-md text-light-primary mb-2">Standard 4-Step Process</h3>
+            <ol class="flex flex-col gap-2 font-body text-body-sm text-light-on-surface-variant">
+              <li>1. Tank draining and sludge vacuum extraction</li>
+              <li>2. High-pressure rotary wall &amp; floor scrubbing</li>
+              <li>3. Anti-bacterial food-grade spray &amp; rinse</li>
+              <li>4. Final water quality check &amp; digital record</li>
+            </ol>
+          </div>
+
+          <div>
+            <h3 class="font-label text-label-md text-light-primary mb-2">Supported Tank Types &amp; Pricing</h3>
+            <div class="rounded border border-light-outline-variant divide-y divide-light-outline-variant font-body text-body-sm">
+              <div class="px-3 py-2 flex justify-between"><span>Overhead Plastic Tank (up to 1,000L)</span><span class="font-label text-light-primary tabular-nums">NPR 1,500</span></div>
+              <div class="px-3 py-2 flex justify-between"><span>Overhead / Concrete (2,000L – 5,000L)</span><span class="font-label text-light-primary tabular-nums">NPR 2,200</span></div>
+              <div class="px-3 py-2 flex justify-between"><span>Commercial Reservoir (10,000L+)</span><span class="font-label text-light-primary">Custom Quotation</span></div>
+            </div>
+          </div>
+
+          <a href="../booking/BookingAndPayment.html" class="w-full py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg text-center hover:opacity-90">
+            Book This Service
+          </a>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TankSathi — Book a Service &amp; eSewa Payment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#102A43',
+        'brand-teal': '#0D9488',
+        'accent': '#5EEAD4',
+        'on-accent': '#102A43',
+        'esewa': '#60BB46',
+        'on-esewa': '#3C3C3C',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#F0F9FF',
+        'on-info-container': '#075985',
+        'light-primary': '#102A43',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2E8F0',
+        'light-on-primary-container': '#102A43',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Focused Task Flow Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <a href="../customer-dashboard/CustomerDashboard.html" class="inline-flex items-center gap-2 font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Back to Dashboard</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <i data-lucide="droplets" class="w-4 h-4 text-accent" aria-hidden="true"></i>
+          </span>
+          <span class="font-title text-title-md text-light-primary">TankSathi Booking</span>
+        </div>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant hidden sm:inline">Step <span id="step-num">1</span> of 7</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 flex flex-col gap-gutter-xl">
+
+      <!-- Mode Switcher: 7-Step Booking vs eSewa Payment States -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3">
+        <span class="font-label text-label-sm text-light-on-surface-variant px-2">Workflow Preview:</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="showSection(&#39;booking-wizard&#39;)" id="tab-booking" class="px-3 py-1.5 rounded font-label text-label-md bg-light-primary text-light-on-primary">1–7. Booking Steps</button>
+          <button type="button" onclick="showSection(&#39;payment-flow&#39;)" id="tab-payment" class="px-3 py-1.5 rounded font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant">eSewa Payment &amp; States</button>
+        </div>
+      </div>
+
+      <!-- SECTION A: 7-STEP BOOKING WIZARD -->
+      <section id="booking-wizard" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 sm:p-8 shadow-sm flex flex-col gap-gutter-lg">
+
+          <!-- 7-Step Stepper Bar -->
+          <div class="grid grid-cols-7 gap-1.5" aria-label="Booking progress">
+            <button type="button" onclick="goStep(1)" class="step-pill h-2 rounded-full bg-light-secondary" title="1. Service"></button>
+            <button type="button" onclick="goStep(2)" class="step-pill h-2 rounded-full bg-light-surface-container" title="2. Provider"></button>
+            <button type="button" onclick="goStep(3)" class="step-pill h-2 rounded-full bg-light-surface-container" title="3. Location"></button>
+            <button type="button" onclick="goStep(4)" class="step-pill h-2 rounded-full bg-light-surface-container" title="4. Date &amp; Time"></button>
+            <button type="button" onclick="goStep(5)" class="step-pill h-2 rounded-full bg-light-surface-container" title="5. Instructions"></button>
+            <button type="button" onclick="goStep(6)" class="step-pill h-2 rounded-full bg-light-surface-container" title="6. Review"></button>
+            <button type="button" onclick="goStep(7)" class="step-pill h-2 rounded-full bg-light-surface-container" title="7. Confirm"></button>
+          </div>
+
+          <!-- Step 1: Select Service -->
+          <div id="step-1" class="step-panel flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 1 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Select Maintenance Service</h1>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="border-2 border-light-secondary rounded-md p-4 cursor-pointer flex flex-col gap-2 bg-light-surface-container-lowest">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-primary">Water Tank Cleaning</span>
+                  <input type="radio" name="service" checked class="text-light-secondary focus:ring-light-secondary">
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">High-pressure wash &amp; disinfection for overhead or underground tanks.</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums mt-1">From NPR 1,500</span>
+              </label>
+              <label class="border border-light-outline-variant rounded-md p-4 cursor-pointer flex flex-col gap-2 bg-light-surface-container-lowest hover:border-light-secondary">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-light-primary">Septic Tank Maintenance</span>
+                  <input type="radio" name="service" class="text-light-secondary focus:ring-light-secondary">
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Vacuum tanker desludging and blockage inspection.</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums mt-1">From NPR 3,500</span>
+              </label>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="goStep(2)" class="px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Provider</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Select Provider or Request Assignment -->
+          <div id="step-2" class="step-panel hidden flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 2 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Choose a Verified Provider</h1>
+            </div>
+            <div class="flex flex-col gap-3">
+              <label class="border-2 border-light-secondary rounded-md p-4 cursor-pointer flex items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-title text-title-md text-light-primary">Himalayan CleanTank Services</span>
+                    <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Lalitpur &amp; Kathmandu • Estimated NPR 2,200 (2,000L)</p>
+                </div>
+                <input type="radio" name="provider" checked class="text-light-secondary">
+              </label>
+              <label class="border border-light-outline-variant rounded-md p-4 cursor-pointer flex items-center justify-between gap-4">
+                <div>
+                  <span class="font-title text-title-md text-light-primary">Request TankSathi Auto-Assignment</span>
+                  <p class="font-body text-body-sm text-light-on-surface-variant mt-0.5">We assign the earliest available verified provider in your ward.</p>
+                </div>
+                <input type="radio" name="provider" class="text-light-secondary">
+              </label>
+            </div>
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(1)" class="px-4 py-2.5 rounded border border-light-outline-variant font-label text-label-lg">Back</button>
+              <button type="button" onclick="goStep(3)" class="px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Location</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Enter Service Location & Address -->
+          <div id="step-3" class="step-panel hidden flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 3 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Service Location &amp; Address</h1>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md">Municipality / City</span>
+                <input type="text" value="Lalitpur Metropolitan City" class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md">Ward &amp; Tole</span>
+                <input type="text" value="Ward 3, Jhamsikhel" class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+              </label>
+            </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md">Landmark &amp; Street Address</span>
+              <input type="text" value="House 42, Near Jhamsikhel Chowk" class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+            </label>
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(2)" class="px-4 py-2.5 rounded border border-light-outline-variant font-label text-label-lg">Back</button>
+              <button type="button" onclick="goStep(4)" class="px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Schedule</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Select Preferred Date & Time -->
+          <div id="step-4" class="step-panel hidden flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 4 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Select Preferred Date &amp; Time</h1>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md">Preferred Date</span>
+                <input type="date" value="2026-12-08" class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md">Time Slot</span>
+                <select class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+                  <option>Morning (09:00 AM – 11:00 AM)</option>
+                  <option>Midday (12:00 PM – 02:00 PM)</option>
+                  <option>Afternoon (03:00 PM – 05:00 PM)</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(3)" class="px-4 py-2.5 rounded border border-light-outline-variant font-label text-label-lg">Back</button>
+              <button type="button" onclick="goStep(5)" class="px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Continue to Instructions</button>
+            </div>
+          </div>
+
+          <!-- Step 5: Additional Instructions -->
+          <div id="step-5" class="step-panel hidden flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 5 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Tank Details &amp; Instructions</h1>
+            </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md">Tank Capacity &amp; Type</span>
+              <select class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md">
+                <option>2,000L Overhead Plastic Tank (NPR 2,200)</option>
+                <option>1,000L Overhead Tank (NPR 1,500)</option>
+                <option>5,000L Underground Concrete Tank (NPR 3,200)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md">Additional Instructions (Optional)</span>
+              <textarea rows="3" placeholder="e.g., Narrow lane access, rooftop ladder available, call 15 mins before arrival." class="w-full rounded border border-light-outline-variant px-3.5 py-2 text-body-md"></textarea>
+            </label>
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(4)" class="px-4 py-2.5 rounded border border-light-outline-variant font-label text-label-lg">Back</button>
+              <button type="button" onclick="goStep(6)" class="px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Review Booking</button>
+            </div>
+          </div>
+
+          <!-- Step 6: Review Booking Details -->
+          <div id="step-6" class="step-panel hidden flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 6 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Review Booking Details</h1>
+            </div>
+            <div class="rounded-md border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-3 text-body-md">
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Service</span><span class="font-label text-light-primary">Water Tank Cleaning (2,000L)</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Provider</span><span class="font-label text-light-primary">Himalayan CleanTank Services</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Location</span><span class="font-label text-light-primary">Ward 3, Jhamsikhel, Lalitpur</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Schedule</span><span class="font-label text-light-primary tabular-nums">Dec 08, 2026 • 09:00 AM</span></div>
+              <div class="pt-2 border-t border-light-outline-variant flex justify-between"><span class="font-title text-title-md">Total Payable</span><span class="font-headline text-headline-sm text-light-primary tabular-nums">NPR 2,200</span></div>
+            </div>
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(5)" class="px-4 py-2.5 rounded border border-light-outline-variant font-label text-label-lg">Back</button>
+              <button type="button" onclick="goStep(7)" class="px-5 py-2.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg">Confirm Booking</button>
+            </div>
+          </div>
+
+          <!-- Step 7: Confirm Booking -->
+          <div id="step-7" class="step-panel hidden flex flex-col items-center text-center gap-gutter-md py-4">
+            <span class="w-12 h-12 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+              <i data-lucide="calendar-check" class="w-6 h-6" aria-hidden="true"></i>
+            </span>
+            <div>
+              <span class="font-label text-label-sm text-light-secondary">Step 7 of 7</span>
+              <h1 class="font-headline text-headline-md text-light-primary mt-0.5">Booking Created — Proceed to Payment</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1">Reference <span class="font-mono text-mono-sm text-light-primary">#TS-2026-0419</span> is reserved. Complete payment via eSewa to confirm.</p>
+            </div>
+            <button type="button" onclick="showSection(&#39;payment-flow&#39;)" class="px-6 py-3 rounded bg-esewa text-on-esewa font-label text-label-lg hover:opacity-90">
+              Proceed to eSewa Payment (NPR 2,200)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Booking Summary Sidebar -->
+        <aside class="lg:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-md text-light-primary pb-2 border-b border-light-outline-variant">Booking Summary</h2>
+          <div class="flex flex-col gap-2.5 font-body text-body-sm">
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Service</span><span class="font-label text-light-on-surface">Water Tank Cleaning</span></div>
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Capacity</span><span class="font-label text-light-on-surface tabular-nums">2,000L Overhead</span></div>
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Provider</span><span class="font-label text-light-on-surface">Himalayan CleanTank</span></div>
+            <div class="flex justify-between"><span class="text-light-on-surface-variant">Date</span><span class="font-label text-light-on-surface tabular-nums">Dec 08, 2026</span></div>
+          </div>
+          <div class="pt-3 border-t border-light-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-surface">Estimated Total</span>
+            <span class="font-headline text-headline-sm text-light-primary tabular-nums">NPR 2,200</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- SECTION B: ESEWA PAYMENT & VERIFICATION STATES -->
+      <section id="payment-flow" class="hidden flex flex-col gap-gutter-lg">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="showPayState(&#39;summary&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">1. Payment Summary</button>
+          <button type="button" onclick="showPayState(&#39;processing&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">2. Processing</button>
+          <button type="button" onclick="showPayState(&#39;success&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">3. Success (Verified)</button>
+          <button type="button" onclick="showPayState(&#39;failure&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md">4. Failure</button>
+        </div>
+
+        <div class="max-w-xl w-full mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 sm:p-8 shadow-sm">
+          <!-- Pay Summary -->
+          <div id="pay-summary" class="pay-state flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between pb-3 border-b border-light-outline-variant">
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-primary">Payment Summary</h2>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">Booking #TS-2026-0419</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Unpaid</span>
+            </div>
+            <div class="flex flex-col gap-2 text-body-md">
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Water Tank Cleaning (2,000L)</span><span class="tabular-nums">NPR 2,000</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Platform Service Fee</span><span class="tabular-nums">NPR 200</span></div>
+              <div class="pt-2 border-t border-light-outline-variant flex justify-between font-title text-title-md text-light-primary"><span>Total Amount</span><span class="tabular-nums">NPR 2,200</span></div>
+            </div>
+            <div class="rounded-md border-2 border-esewa bg-light-surface p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="px-2.5 py-1 rounded bg-esewa text-on-esewa font-label text-label-md">eSewa</span>
+                <div>
+                  <p class="font-title text-title-md text-light-primary">Pay with eSewa ePay</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Verified server-side before marking paid</p>
+                </div>
+              </div>
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-esewa" aria-hidden="true"></i>
+            </div>
+            <button type="button" onclick="showPayState(&#39;processing&#39;)" class="w-full py-3 rounded bg-esewa text-on-esewa font-label text-label-lg hover:opacity-90">
+              Pay NPR 2,200 with eSewa
+            </button>
+          </div>
+
+          <!-- Pay Processing -->
+          <div id="pay-processing" class="pay-state hidden flex flex-col items-center text-center gap-gutter-md py-6">
+            <span class="w-12 h-12 rounded-full bg-info-container text-on-info-container flex items-center justify-center">
+              <i data-lucide="loader" class="w-6 h-6" aria-hidden="true"></i>
+            </span>
+            <h2 class="font-headline text-headline-sm text-light-primary">Verifying eSewa Transaction...</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-sm">
+              Awaiting server-side eSewa ePay signature &amp; status verification. Do not close this window.
+            </p>
+            <div class="flex gap-2 mt-2">
+              <button type="button" onclick="showPayState(&#39;success&#39;)" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Simulate Verified</button>
+              <button type="button" onclick="showPayState(&#39;failure&#39;)" class="px-4 py-2 rounded border border-light-outline-variant font-label text-label-md">Simulate Failed</button>
+            </div>
+          </div>
+
+          <!-- Pay Success -->
+          <div id="pay-success" class="pay-state hidden flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle-2" class="w-6 h-6" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-primary">Payment Confirmed</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Server-side eSewa verification succeeded.</p>
+              </div>
+            </div>
+            <div class="rounded border border-light-outline-variant bg-light-surface p-4 flex flex-col gap-2 text-body-sm">
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Booking ID</span><span class="font-mono text-mono-sm text-light-primary">#TS-2026-0419</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">eSewa Ref ID</span><span class="font-mono text-mono-sm text-light-primary">[ESW-REF-PLACEHOLDER]</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Amount Paid</span><span class="font-label text-light-primary tabular-nums">NPR 2,200</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Status</span><span class="font-label text-on-success-container">Paid &amp; Verified</span></div>
+            </div>
+            <a href="../customer-dashboard/CustomerDashboard.html" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg text-center">Return to Dashboard</a>
+          </div>
+
+          <!-- Pay Failure -->
+          <div id="pay-failure" class="pay-state hidden flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                <i data-lucide="alert-circle" class="w-6 h-6" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h2 class="font-headline text-headline-sm text-light-primary">Payment Not Completed</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant">eSewa verification did not succeed. No amount was recorded as paid.</p>
+              </div>
+            </div>
+            <div class="rounded border border-light-outline-variant bg-light-surface p-4 text-body-sm flex flex-col gap-2">
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Booking ID</span><span class="font-mono text-mono-sm">#TS-2026-0419</span></div>
+              <div class="flex justify-between"><span class="text-light-on-surface-variant">Payment Status</span><span class="font-label text-error">Verification Failed / Cancelled</span></div>
+            </div>
+            <button type="button" onclick="showPayState(&#39;summary&#39;)" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Retry eSewa Payment</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function goStep(n) {
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('step-' + n);
+      if (target) target.classList.remove('hidden');
+      const numEl = document.getElementById('step-num');
+      if (numEl) numEl.textContent = String(n);
+      document.querySelectorAll('.step-pill').forEach((pill, idx) => {
+        pill.className = idx < n
+          ? 'step-pill h-2 rounded-full bg-light-secondary'
+          : 'step-pill h-2 rounded-full bg-light-surface-container';
+      });
+    }
+
+    function showSection(id) {
+      document.getElementById('booking-wizard').classList.toggle('hidden', id !== 'booking-wizard');
+      document.getElementById('payment-flow').classList.toggle('hidden', id !== 'payment-flow');
+      document.getElementById('tab-booking').className = id === 'booking-wizard'
+        ? 'px-3 py-1.5 rounded font-label text-label-md bg-light-primary text-light-on-primary'
+        : 'px-3 py-1.5 rounded font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant';
+      document.getElementById('tab-payment').className = id === 'payment-flow'
+        ? 'px-3 py-1.5 rounded font-label text-label-md bg-light-primary text-light-on-primary'
+        : 'px-3 py-1.5 rounded font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant';
+    }
+
+    function showPayState(state) {
+      document.querySelectorAll('.pay-state').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('pay-' + state);
+      if (target) target.classList.remove('hidden');
+    }
+
+    if (window.location.hash === '#payment') showSection('payment-flow');
+  </script>
+
+
+</body></html>

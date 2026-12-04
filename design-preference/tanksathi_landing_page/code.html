@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TankSathi — Clean Water. Healthy Spaces. Hassle-Free Maintenance.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-navy': '#102A43',
+        'brand-teal': '#0D9488',
+        'accent': '#5EEAD4',
+        'on-accent': '#102A43',
+        'esewa': '#60BB46',
+        'on-esewa': '#3C3C3C',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#F0F9FF',
+        'on-info-container': '#075985',
+        'light-primary': '#102A43',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E2E8F0',
+        'light-on-primary-container': '#102A43',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-gutter-md">
+        <a href="LandingPage.html" class="flex items-center gap-gutter-sm shrink-0">
+          <span class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+            <i data-lucide="droplets" class="w-5 h-5 text-accent" aria-hidden="true"></i>
+          </span>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">TankSathi</span>
+        </a>
+
+        <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#top" class="font-label text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change">Home</a>
+          <a href="#services" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Services</a>
+          <a href="#how-it-works" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">How It Works</a>
+          <a href="#about" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">About Us</a>
+          <a href="#contact" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Contact</a>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-gutter-sm shrink-0">
+          <a href="../auth/Authentication.html" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="inline-flex items-center justify-center px-4 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Login</span>
+          </a>
+          <a href="../auth/Authentication.html#register" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Get Started</span>
+          </a>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+          <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-4 py-4 flex flex-col gap-gutter-sm">
+        <a href="#top" class="py-2 font-label text-label-lg text-light-primary">Home</a>
+        <a href="#services" class="py-2 font-label text-label-lg text-light-on-surface-variant">Services</a>
+        <a href="#how-it-works" class="py-2 font-label text-label-lg text-light-on-surface-variant">How It Works</a>
+        <a href="#about" class="py-2 font-label text-label-lg text-light-on-surface-variant">About Us</a>
+        <a href="#contact" class="py-2 font-label text-label-lg text-light-on-surface-variant">Contact</a>
+        <div class="pt-2 border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+          <a href="../auth/Authentication.html" class="w-full text-center py-2.5 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface">Login</a>
+          <a href="../auth/Authentication.html#register" class="w-full text-center py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Hero Section -->
+      <section class="bg-light-surface-container-lowest border-b border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Serving Homes &amp; Commercial Buildings Across Nepal</span>
+            </div>
+
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-light-primary text-balance">
+              Clean Water. Healthy Spaces. Hassle-Free Maintenance.
+            </h1>
+
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+              Book trusted water tank cleaning and septic tank maintenance services with TankSathi. Simple booking, reliable professionals, and organized maintenance records.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-1">
+              <a href="../booking/BookingAndPayment.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                <i data-lucide="calendar-plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg">Book a Service</span>
+              </a>
+              <a href="../services/ServiceDiscovery.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Explore Services</span>
+                <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-gutter-lg text-light-on-surface-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <i data-lucide="shield-check" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i>
+                <span class="font-body text-body-sm">Verified local providers</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <i data-lucide="wallet" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i>
+                <span class="font-body text-body-sm">eSewa digital payments</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <i data-lucide="clipboard-check" class="w-4 h-4 text-light-secondary" aria-hidden="true"></i>
+                <span class="font-body text-body-sm">Digital service history</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-low shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVUbitk31SMV-sJdcaQPXXzvcbEc_rxbsvduAJSpOx_ky-LcwHs_J-XfEjev3ji199R53-fcXlBkxsFqyqu4mzTSinU1Ro5o3KS0pVB6Ecei7pN0laaw7PM9O0Ql8P3WoiaNZRuD4HqwF0_VHLkXEhxV8IPXkR8Sk7t3lieljmtFZd7r_xJ92B3Y407dUeektuJ9ol8JgpXDivvYln-jJZHXTzSFImuhTjAcK1tFk_p7jSHFdBaaj4uqTY1ta-DA" alt="Uniformed TankSathi technician inspecting a clean rooftop water tank in Nepal" class="w-full h-72 sm:h-96 object-cover">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust Section (Editable Placeholders) -->
+      <section class="py-10 bg-light-primary text-light-on-primary">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md mb-6">
+            <p class="font-label text-label-md text-accent">Live Platform Metrics (Placeholder Slots — Connected to Supabase on Launch)</p>
+            <span class="font-body text-body-sm text-light-primary-container">Updated dynamically from verified operational records</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg">
+            <div class="rounded-md border border-light-on-primary/15 bg-light-on-primary/5 p-gutter-lg">
+              <p class="font-headline text-headline-md text-light-on-primary tabular-nums">[Verified Providers]</p>
+              <p class="font-body text-body-sm text-light-primary-container mt-1">Document-checked water &amp; septic teams</p>
+            </div>
+            <div class="rounded-md border border-light-on-primary/15 bg-light-on-primary/5 p-gutter-lg">
+              <p class="font-headline text-headline-md text-light-on-primary tabular-nums">[Completed Bookings]</p>
+              <p class="font-body text-body-sm text-light-primary-container mt-1">Residential, school &amp; commercial jobs logged</p>
+            </div>
+            <div class="rounded-md border border-light-on-primary/15 bg-light-on-primary/5 p-gutter-lg">
+              <p class="font-headline text-headline-md text-light-on-primary tabular-nums">[Active Service Areas]</p>
+              <p class="font-body text-body-sm text-light-primary-container mt-1">Kathmandu, Lalitpur, Bhaktapur &amp; expanding</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services Section -->
+      <section id="services" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl mb-10">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-primary mb-3">Core Maintenance Services</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Specialized cleaning and sanitation for households, hotels, hostels, schools, offices, and commercial buildings.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl items-stretch">
+            <!-- Water Tank Cleaning -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col justify-between h-full">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAOw2afqWIgxBHNST1Tmd4YOp6wZbcFKFJ_w6nSsUkBU316VSHRpzeoFyOcrzb186g2gjCN4_B_Vbin2OU72id7E_jUPCRo2bbXe3nKDdGC3p7fm_GM4Plx5RjbqjakJAEYzChT7O5ZMqTPLULSI_lnMVOnlazFt0lowE849Ll3y8B83i8-DmMLCgG7OdlMtLda2NDv43JEnLSZRrY6vCc_uFlzICiHffUyvcLIM6jRsJNU_o9jon9jPOyr2g" alt="Sanitized clean water storage tank" class="w-full h-52 object-cover">
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Water Tank Cleaning</h3>
+                    <span class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                      <i data-lucide="droplets" class="w-5 h-5" aria-hidden="true"></i>
+                    </span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Clean and maintain residential and commercial water tanks. Includes mechanized sludge extraction, high-pressure wall scrubbing, and safe disinfection for overhead and underground reservoirs.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface tabular-nums">500L – 50,000L+ Capacity</span>
+                <a href="../services/ServiceDiscovery.html?category=water-tank" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Septic Tank Maintenance -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col justify-between h-full">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBl75aiyKEy8_S5FrlXgJmov0KridFIROxJlzx0Vwlv1q2yAcq2ZDvHjQVBa7wfPZN75P0GH0EZNuzd0qgj3WSd6xMVyz_Wn3P--_6Hbt4dfFnLH37SNH6jn3x7Vp4ftDSzaxL2Jbzpr-1Wsac3kkzwQ9fGb7fTOPLTeBvsUYtDBI97gudv6GUwMW7mcAoLZ1OVIjRnmY311u8dkoGG29sqSccLKrlnOPYJCMGAqSTO_iff8zyyqe0MqQhY0PVGQ10LGII" alt="Septic tank vacuum maintenance service team" class="w-full h-52 object-cover">
+                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Septic Tank Maintenance</h3>
+                    <span class="w-10 h-10 rounded bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+                      <i data-lucide="wrench" class="w-5 h-5" aria-hidden="true"></i>
+                    </span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    Schedule professional septic tank maintenance. Vacuum tanker desludging, inlet/outlet blockage clearing, and periodic inspection with safe disposal compliance.
+                  </p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low/50 flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-md text-light-on-surface">Residential &amp; Institutional</span>
+                <a href="../services/ServiceDiscovery.html?category=septic-tank" class="inline-flex items-center gap-gutter-xs px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Explore Service</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+                </a>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works" class="py-16 bg-light-surface-container-lowest border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-2xl mb-10">
+            <h2 class="font-headline text-headline-lg text-light-primary mb-3">How It Works</h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant">Book verified maintenance in four straightforward steps.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+            <div class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col gap-gutter-sm">
+              <span class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg tabular-nums">1</span>
+              <h3 class="font-title text-title-md text-light-primary">Choose Your Service</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Pick Water Tank Cleaning or Septic Tank Maintenance and compare verified providers.</p>
+            </div>
+            <div class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col gap-gutter-sm">
+              <span class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg tabular-nums">2</span>
+              <h3 class="font-title text-title-md text-light-primary">Select Your Location</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Enter your municipality, ward, and saved property address with access notes.</p>
+            </div>
+            <div class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col gap-gutter-sm">
+              <span class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-lg tabular-nums">3</span>
+              <h3 class="font-title text-title-md text-light-primary">Book a Convenient Time</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Choose an available date and time slot, then review transparent pricing.</p>
+            </div>
+            <div class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col gap-gutter-sm">
+              <span class="w-10 h-10 rounded bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-lg tabular-nums">4</span>
+              <h3 class="font-title text-title-md text-light-primary">Get Your Service Completed</h3>
+              <p class="font-body text-body-md text-light-on-surface-variant">Track live job progress, pay via eSewa, and receive a digital maintenance record.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose TankSathi & Provider Verification -->
+      <section id="about" class="py-16 lg:py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-primary">Why Choose TankSathi</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Built for Nepal&#39;s residential societies, schools, hotels, and households that need dependable sanitation without unverified phone-book guesswork.</p>
+            <ul class="flex flex-col gap-gutter-md mt-2">
+              <li class="flex items-start gap-gutter-sm">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-light-secondary shrink-0 mt-0.5" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Transparent Quotations</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Clear base rates by tank capacity and service type before confirmation.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <i data-lucide="bell-ring" class="w-5 h-5 text-light-secondary shrink-0 mt-0.5" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Automated Maintenance Reminders</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Stay on schedule with 6-month water tank cleaning and annual septic reminders.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <i data-lucide="file-text" class="w-5 h-5 text-light-secondary shrink-0 mt-0.5" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Organized History &amp; Receipts</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Every booking, eSewa transaction reference, and technician note stays in your account.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Strict Verification Policy</span>
+            </div>
+            <h2 class="font-headline text-headline-md text-light-primary">How Provider Verification Works</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Unverified applicants are never shown as verified on TankSathi. Every provider completes a three-stage review:</p>
+            <ol class="flex flex-col gap-gutter-md mt-2">
+              <li class="flex items-start gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center font-label text-label-sm shrink-0">1</span>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Identity &amp; Business Registration</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Submission of citizenship/PAN and municipal business registration documents.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center font-label text-label-sm shrink-0">2</span>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Equipment &amp; Coverage Audit</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Confirmation of pressure washers, vacuum tankers, and declared service wards.</p>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center font-label text-label-sm shrink-0">3</span>
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Admin Approval &amp; Audit Trail</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">TankSathi administrators review and record approval decisions before listing.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sample Customer Reviews (Clearly Marked Placeholders) -->
+      <section class="py-16 bg-light-surface-container-lowest border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-8">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm mb-2">Sample Review Placeholders</span>
+              <h2 class="font-headline text-headline-md text-light-primary">What Property Owners Say</h2>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Illustrative placeholders for layout demonstration; real verified reviews appear post-launch.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <article class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface">&#34;[Sample placeholder] Booking a 5,000L underground tank cleaning for our Lalitpur apartment took under three minutes, and we received the eSewa receipt immediately.&#34;</p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-md text-light-primary">Sample Homeowner</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Patan, Lalitpur</p>
+                </div>
+                <span class="font-label text-label-sm text-light-outline">Sample</span>
+              </div>
+            </article>
+            <article class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface">&#34;[Sample placeholder] Having a scheduled septic maintenance log helps our school administration stay compliant before every academic term.&#34;</p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-md text-light-primary">Sample School Admin</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Baneshwor, Kathmandu</p>
+                </div>
+                <span class="font-label text-label-sm text-light-outline">Sample</span>
+              </div>
+            </article>
+            <article class="p-gutter-lg rounded-md border border-light-outline-variant bg-light-surface flex flex-col justify-between gap-gutter-md">
+              <p class="font-body text-body-md text-light-on-surface">&#34;[Sample placeholder] Clear pricing upfront and verified technician details gave our hostel team confidence from the first booking.&#34;</p>
+              <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-md text-light-primary">Sample Hostel Manager</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Kirtipur, Kathmandu</p>
+                </div>
+                <span class="font-label text-label-sm text-light-outline">Sample</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section class="py-16">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="font-headline text-headline-md text-light-primary mb-8 text-center">Frequently Asked Questions</h2>
+          <div class="flex flex-col gap-gutter-md">
+            <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg" open>
+              <summary class="flex items-center justify-between cursor-pointer font-title text-title-md text-light-primary list-none">
+                <span>How often should residential water tanks be cleaned?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-variant" aria-hidden="true"></i>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3">Every 6 months is recommended for overhead and underground drinking water tanks to prevent sediment buildup and microbial growth.</p>
+            </details>
+            <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+              <summary class="flex items-center justify-between cursor-pointer font-title text-title-md text-light-primary list-none">
+                <span>How do eSewa payments work on TankSathi?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-variant" aria-hidden="true"></i>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3">After reviewing your booking summary, you can pay securely via eSewa ePay. Your booking is marked paid only after server-side verification of the transaction reference.</p>
+            </details>
+            <details class="group bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg">
+              <summary class="flex items-center justify-between cursor-pointer font-title text-title-md text-light-primary list-none">
+                <span>How can local service providers join TankSathi?</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-light-on-surface-variant" aria-hidden="true"></i>
+              </summary>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-3">Register through the Service Provider registration form, submit your business details and coverage areas, and wait for admin verification before accepting bookings.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-light-primary text-light-on-primary border-t border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-8 h-8 rounded bg-accent text-on-accent flex items-center justify-center">
+              <i data-lucide="droplets" class="w-4 h-4" aria-hidden="true"></i>
+            </span>
+            <span class="font-title text-title-lg text-light-on-primary">TankSathi</span>
+          </div>
+          <p class="font-body text-body-sm text-light-primary-container">Connecting Nepal&#39;s homes and institutions with verified water tank and septic maintenance professionals.</p>
+        </div>
+
+        <div>
+          <h3 class="font-label text-label-md text-accent mb-3">Platform</h3>
+          <ul class="flex flex-col gap-2 font-body text-body-sm text-light-primary-container">
+            <li><a href="../services/ServiceDiscovery.html" class="hover:underline">Browse Services</a></li>
+            <li><a href="../booking/BookingAndPayment.html" class="hover:underline">Book a Service</a></li>
+            <li><a href="../customer-dashboard/CustomerDashboard.html" class="hover:underline">Customer Dashboard</a></li>
+            <li><a href="../provider-dashboard/ProviderDashboard.html" class="hover:underline">Provider Portal</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-label text-label-md text-accent mb-3">Account</h3>
+          <ul class="flex flex-col gap-2 font-body text-body-sm text-light-primary-container">
+            <li><a href="../auth/Authentication.html" class="hover:underline">Login</a></li>
+            <li><a href="../auth/Authentication.html#register" class="hover:underline">Customer Sign Up</a></li>
+            <li><a href="../auth/Authentication.html#provider" class="hover:underline">Become a Provider</a></li>
+            <li><a href="../admin-dashboard/AdminDashboard.html" class="hover:underline">Admin Console</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-label text-label-md text-accent mb-3">Contact (Nepal)</h3>
+          <ul class="flex flex-col gap-2 font-body text-body-sm text-light-primary-container">
+            <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-accent" aria-hidden="true"></i> Jhamsikhel, Lalitpur, Nepal</li>
+            <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-accent" aria-hidden="true"></i> support@tanksathi.com.np</li>
+            <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4 text-accent" aria-hidden="true"></i> +977-1-5550192</li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-light-on-primary/15 py-4 text-center font-body text-body-sm text-light-primary-container">
+        © 2026 TankSathi. Built for reliable water and sanitation maintenance in Nepal.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (menuBtn && mobileMenu) {
+      menuBtn.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        menuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+    }
+  </script>
+
+
+</body></html>
