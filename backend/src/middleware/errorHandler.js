@@ -1,6 +1,16 @@
 import { z, ZodError } from 'zod';
 import { env } from '../config/env.js';
 
+const POSTGRES_ERROR_MAP = {
+  '23505': { status: 409, code: 'DUPLICATE_RECORD', message: 'Record already exists' },
+  '23503': { status: 400, code: 'INVALID_REFERENCE', message: 'Referenced record does not exist' },
+  '23514': { status: 400, code: 'CONSTRAINT_VIOLATION', message: 'Input violates database constraints' },
+  '23502': { status: 400, code: 'MISSING_REQUIRED_FIELD', message: 'Required database field is missing' },
+  '22P02': { status: 400, code: 'INVALID_INPUT_FORMAT', message: 'Invalid identifier or value format' },
+  '42501': { status: 403, code: 'FORBIDDEN', message: 'Insufficient database permissions' },
+  PGRST116: { status: 404, code: 'RESOURCE_NOT_FOUND', message: 'Requested record not found' },
+};
+
 export function notFoundHandler(req, res) {
   res.status(404).json({
     success: false,
@@ -19,6 +29,17 @@ export function errorHandler(err, _req, res, _next) {
         code: 'VALIDATION_ERROR',
         message: 'Request validation failed',
         details: z.flattenError(err).fieldErrors,
+      },
+    });
+  }
+
+  const dbMapped = err?.code ? POSTGRES_ERROR_MAP[err.code] : null;
+  if (dbMapped) {
+    return res.status(dbMapped.status).json({
+      success: false,
+      error: {
+        code: dbMapped.code,
+        message: dbMapped.message,
       },
     });
   }
