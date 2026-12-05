@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Activity, CalendarDays, CheckCircle2, ChevronRight, Droplets, LogOut, MapPin, Menu, ShieldCheck, UserRound, Wallet, Wrench, X } from 'lucide-react';
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase.js';
 
@@ -8,7 +8,7 @@ const money = (value) => value == null ? 'Quotation' : new Intl.NumberFormat('en
 const dateText = (value) => value ? new Date(value).toLocaleDateString('en-NP', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
 function App() {
-  return <BrowserRouter><AppShell /></BrowserRouter>;
+  return <HashRouter><AppShell /></HashRouter>;
 }
 
 function AppShell() {
