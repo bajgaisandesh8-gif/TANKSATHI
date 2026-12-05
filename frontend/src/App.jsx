@@ -146,7 +146,120 @@ function AuthPage({mode}) {
 function Field({label,children}){return <label className="block text-sm font-semibold text-slate-700">{label}<div className="mt-1.5">{children}</div></label>}
 function ServicesPage(){const [items,setItems]=useState([]);const [busy,setBusy]=useState(true);const [error,setError]=useState('');useEffect(()=>{let active=true;(async()=>{if(!supabase){setBusy(false);return;}const {data,error}=await supabase.from('services').select('id,name,slug,description').eq('is_active',true).order('name');if(active){setItems(data||[]);setError(error?.message||'');setBusy(false);}})();return()=>{active=false;};},[]);return <><PageHeading title="Available services" subtitle="Choose the maintenance service you need."/><Notice text={error}/>{busy?<Loading/>:items.length===0?<Empty title="No services available" detail="Service categories will appear here once configured."/>:<div className="grid gap-5 md:grid-cols-2">{items.map(s=><article key={s.id} className="rounded-2xl border border-slate-200 bg-white p-6"><div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-700"><Droplets/></div><h2 className="text-xl font-bold">{s.name}</h2><p className="mt-2 min-h-16 text-sm leading-6 text-slate-600">{s.description}</p><Link to={'/service/'+s.slug} className="mt-5 inline-flex items-center font-bold text-teal-700">View service <ChevronRight size={17}/></Link></article>)}</div>}</>}
 function ServicePage(){const {slug}=useParams();const [service,setService]=useState(null);const [providers,setProviders]=useState([]);const [busy,setBusy]=useState(true);useEffect(()=>{let active=true;(async()=>{if(!supabase){setBusy(false);return;}const {data}=await supabase.from('services').select('*').eq('slug',slug).eq('is_active',true).maybeSingle();if(!active)return;setService(data);if(data){const {data:offers}=await supabase.from('provider_services').select('id,title,price,pricing_type,description,service_area,provider_id').eq('service_id',data.id).eq('is_active',true).eq('is_available',true);const {data:profiles}=await supabase.from('public_providers').select('id,full_name,business_name,avatar_url').in('id',(offers||[]).map(x=>x.provider_id));const map=new Map((profiles||[]).map(p=>[p.id,p]));setProviders((offers||[]).filter(o=>map.has(o.provider_id)).map(o=>({...o,provider:map.get(o.provider_id)})));}setBusy(false);})();return()=>{active=false;};},[slug]);if(busy)return <Loading/>;if(!service)return <Empty title="Service not found" detail="This service may be unavailable."/>;return <><Link to="/services" className="text-sm font-semibold text-teal-700">← All services</Link><div className="mt-4 rounded-2xl bg-slate-950 p-8 text-white"><p className="text-sm font-semibold uppercase tracking-wider text-teal-300">TankSathi service</p><h1 className="mt-2 text-3xl font-bold">{service.name}</h1><p className="mt-3 max-w-2xl leading-7 text-slate-300">{service.description}</p></div><PageHeading title="Approved providers" subtitle="Only active services from approved providers are listed."/><div className="grid gap-4 md:grid-cols-2">{providers.map(p=><article key={p.id} className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{p.title}</h2><p className="mt-1 text-sm text-slate-500">{p.provider.business_name||p.provider.full_name} · {p.service_area}</p><p className="mt-3 text-lg font-bold text-teal-800">{p.pricing_type==='quotation'?'Request a quotation':money(p.price)}</p><Link to={'/book/'+p.id} className="mt-4 inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white">Request booking</Link></article>)}</div>{providers.length===0&&<Empty title="No approved providers yet" detail="There are currently no available provider listings for this service."/>}</>}
-function BookingPage(){const {serviceId}=useParams();const navigate=useNavigate();const [offer,setOffer]=useState(null);const [addresses,setAddresses]=useState([]);const [addressId,setAddressId]=useState('');const [street,setStreet]=useState('');const [ward,setWard]=useState('');const [date,setDate]=useState('');const [slot,setSlot]=useState('');const [requirements,setRequirements]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('provider_services').select('id,title,provider_id,service_id,pricing_type,price').eq('id',serviceId).eq('is_active',true).eq('is_available',true).maybeSingle();setOffer(data);const {data:rows}=await supabase.from('addresses').select('id,address_title,ward,street_locality').order('created_at',{ascending:false});setAddresses(rows||[]);if(rows?.length)setAddressId(rows[0].id);})();},[serviceId]);const submit=async(e)=>{e.preventDefault();setError('');if(!supabase){setError('Supabase is not configured.');return;}setBusy(true);try{let selected=addressId;if(!selected){if(!street.trim()||!ward){throw new Error('Enter your street/locality and ward.');}const {data:userData}=await supabase.auth.getUser();const {data:addr,error:addrError}=await supabase.from('addresses').insert({customer_id:userData.user.id,address_title:street.trim(),street_locality:street.trim(),ward:Number(ward)}).select('id').single();if(addrError)throw addrError;selected=addr.id;}if(!offer)throw new Error('This provider service is unavailable.');const {data:userData}=await supabase.auth.getUser();const {data:booking,error:bookingError}=await supabase.from('bookings').insert({customer_id:userData.user.id,provider_id:offer.provider_id,provider_service_id:offer.id,address_id:selected,scheduled_date:date,scheduled_time_slot:slot,customer_requirements:requirements||null,status:'Pending'}).select('id,booking_code,status').single();if(bookingError)throw bookingError;sessionStorage.setItem('tanksathi-last-booking',JSON.stringify(booking));navigate('/payment/demo',{state:{booking}});}catch(err){setError(err.message||'Booking could not be submitted.');}finally{setBusy(false);}};if(!offer)return <Empty title="Provider service unavailable" detail="Return to the service page and choose an available provider."/>;return <section className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-2xl font-bold">Request a booking</h1><p className="mt-1 text-sm text-slate-500">{offer.title}</p><form onSubmit={submit} className="mt-6 space-y-4"><Field label="Saved address"><select className="field" value={addressId} onChange={e=>setAddressId(e.target.value)}><option value="">Add a new address</option>{addresses.map(a=><option key={a.id} value={a.id}>{a.address_title} · Ward {a.ward}</option>)}</select></Field>{!addressId&&<><Field label="Street / locality"><input className="field" required value={street} onChange={e=>setStreet(e.target.value)}/></Field><Field label="Ward number"><input className="field" type="number" min="1" max="50" required value={ward} onChange={e=>setWard(e.target.value)}/></Field></>}<Field label="Preferred date"><input className="field" type="date" min={new Date().toISOString().slice(0,10)} required value={date} onChange={e=>setDate(e.target.value)}/></Field><Field label="Time slot"><select className="field" required value={slot} onChange={e=>setSlot(e.target.value)}><option value="">Choose a time</option><option value="09:00-11:00">9:00 AM – 11:00 AM</option><option value="11:00-13:00">11:00 AM – 1:00 PM</option><option value="13:00-15:00">1:00 PM – 3:00 PM</option><option value="15:00-17:00">3:00 PM – 5:00 PM</option></select></Field><Field label="Additional requirements"><textarea className="field min-h-24" value={requirements} onChange={e=>setRequirements(e.target.value)} placeholder="Tank size, access instructions, etc."/></Field><Notice text={error}/><button disabled={busy} className="w-full rounded-xl bg-teal-700 px-4 py-3 font-bold text-white disabled:opacity-50">{busy?'Submitting…':'Submit booking request'}</button></form></section>}
+function BookingPage() {
+  const { serviceId } = useParams();
+  const navigate = useNavigate();
+  const [offer, setOffer] = useState(null);
+  const [addresses, setAddresses] = useState([]);
+  const [addressId, setAddressId] = useState('');
+  const [street, setStreet] = useState('');
+  const [ward, setWard] = useState('');
+  const [date, setDate] = useState('');
+  const [slot, setSlot] = useState('');
+  const [requirements, setRequirements] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (!supabase) { setLoading(false); return; }
+      try {
+        const [offerResult, addressResult] = await Promise.all([
+          supabase.from('provider_services')
+            .select('id,title,provider_id,service_id,pricing_type,price')
+            .eq('id', serviceId).eq('is_active', true).eq('is_available', true).maybeSingle(),
+          supabase.from('addresses')
+            .select('id,address_title,ward,street_locality')
+            .order('created_at', { ascending: false })
+        ]);
+        if (offerResult.error) throw offerResult.error;
+        if (addressResult.error) throw addressResult.error;
+        if (!active) return;
+        setOffer(offerResult.data);
+        setAddresses(addressResult.data || []);
+        if (addressResult.data?.length) setAddressId(addressResult.data[0].id);
+      } catch (err) {
+        if (active) setError(err.message || 'Could not load booking details.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [serviceId]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!supabase) { setError('Supabase is not configured.'); return; }
+    if (!offer) { setError('This provider service is unavailable.'); return; }
+    if (date < new Date().toISOString().slice(0, 10)) { setError('Choose today or a future date.'); return; }
+    setBusy(true);
+    try {
+      const { data: userResult, error: userError } = await supabase.auth.getUser();
+      if (userError) throw userError;
+      if (!userResult.user) throw new Error('Your session has expired. Please log in again.');
+      let selectedAddressId = addressId;
+      if (!selectedAddressId) {
+        if (!street.trim() || !ward) throw new Error('Enter your street/locality and ward.');
+        const { data: address, error: addressError } = await supabase.from('addresses').insert({
+          customer_id: userResult.user.id,
+          address_title: street.trim(),
+          street_locality: street.trim(),
+          ward: Number(ward)
+        }).select('id').single();
+        if (addressError) throw addressError;
+        selectedAddressId = address.id;
+      }
+      const { data: booking, error: bookingError } = await supabase.from('bookings').insert({
+        customer_id: userResult.user.id,
+        provider_id: offer.provider_id,
+        provider_service_id: offer.id,
+        address_id: selectedAddressId,
+        scheduled_date: date,
+        scheduled_time_slot: slot,
+        customer_requirements: requirements.trim() || null,
+        status: 'Pending'
+      }).select('id,booking_code,status').single();
+      if (bookingError) throw bookingError;
+      sessionStorage.setItem('tanksathi-last-booking', JSON.stringify(booking));
+      navigate('/payment/demo', { state: { booking } });
+    } catch (err) {
+      setError(err.message || 'Booking could not be submitted.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) return <Loading/>;
+  if (!offer) return <Empty title="Provider service unavailable" detail={error || "Return to the service page and choose an available provider."} action={<Link to="/services" className="font-bold text-teal-700">Browse services</Link>}/>;
+  return <section className="mx-auto max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <p className="text-xs font-extrabold uppercase tracking-[.16em] text-teal-700">Booking request</p>
+    <h1 className="mt-2 text-2xl font-bold">Schedule your service</h1>
+    <p className="mt-2 text-sm text-slate-500">{offer.title} · {money(offer.price)}</p>
+    <form onSubmit={submit} className="mt-7 space-y-5">
+      <Field label="Saved address">
+        <select className="field" value={addressId} onChange={e => setAddressId(e.target.value)}>
+          <option value="">Add a new address</option>
+          {addresses.map(a => <option key={a.id} value={a.id}>{a.address_title} · Ward {a.ward}</option>)}
+        </select>
+      </Field>
+      {!addressId && <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+        <Field label="Street / locality"><input className="field" required maxLength={120} value={street} onChange={e => setStreet(e.target.value)} placeholder="e.g. Main Road, Biratnagar"/></Field>
+        <Field label="Ward number"><input className="field" type="number" min="1" max="50" required value={ward} onChange={e => setWard(e.target.value)}/></Field>
+      </div>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Preferred date"><input className="field" type="date" min={new Date().toISOString().slice(0,10)} required value={date} onChange={e => setDate(e.target.value)}/></Field>
+        <Field label="Time slot"><select className="field" required value={slot} onChange={e => setSlot(e.target.value)}><option value="">Choose a time</option><option value="09:00-11:00">9:00 AM – 11:00 AM</option><option value="11:00-13:00">11:00 AM – 1:00 PM</option><option value="13:00-15:00">1:00 PM – 3:00 PM</option><option value="15:00-17:00">3:00 PM – 5:00 PM</option></select></Field>
+      </div>
+      <Field label="Additional requirements"><textarea className="field min-h-28" maxLength={1000} value={requirements} onChange={e => setRequirements(e.target.value)} placeholder="Tank size, access instructions, or other details"/></Field>
+      <Notice text={error}/>
+      <button disabled={busy} className="w-full rounded-xl bg-teal-700 px-4 py-3.5 font-bold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Submitting request…' : 'Submit booking request'}</button>
+      <p className="text-center text-xs text-slate-500">You will not be charged through this demo booking flow.</p>
+    </form>
+  </section>;
+}
 function DemoPaymentPage(){const location=useLocation();const booking=location.state?.booking||JSON.parse(sessionStorage.getItem('tanksathi-last-booking')||'null');return <section className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-white p-7"><div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-amber-800"><Wallet/></div><h1 className="mt-4 text-center text-2xl font-bold">Demo payment</h1><p className="mt-2 text-center text-sm leading-6 text-slate-600">This is a demonstration screen only. No QR payment is processed, no money is collected and no payment is marked as verified.</p>{booking&&<div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p><strong>Booking:</strong> {booking.booking_code||booking.id}</p><p className="mt-1"><strong>Status:</strong> {booking.status||'Pending'}</p></div>}<div className="mt-5 rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-900">Payment gateway integration is not enabled. Please wait for the provider/admin to confirm the service and price.</div><Link to="/bookings" className="mt-6 block rounded-xl bg-teal-700 px-4 py-3 text-center font-bold text-white">View my bookings</Link></section>}
 function BookingsPage(){const [rows,setRows]=useState([]);const [busy,setBusy]=useState(true);const [error,setError]=useState('');useEffect(()=>{(async()=>{if(!supabase){setBusy(false);return;}const {data,error}=await supabase.from('bookings').select('id,booking_code,status,scheduled_date,scheduled_time_slot,created_at,provider_services(title)').order('created_at',{ascending:false});setRows(data||[]);setError(error?.message||'');setBusy(false);})();},[]);return <><PageHeading title="My bookings" subtitle="Requests associated with your account."/><Notice text={error}/>{busy?<Loading/>:rows.length===0?<Empty title="No bookings yet" detail="Browse services and send your first request." action={<Link to="/services" className="font-bold text-teal-700">Browse services</Link>}/>:<div className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr>{['Booking','Service','Date','Time','Status'].map(x=><th key={x} className="px-4 py-3 font-semibold">{x}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id} className="border-t border-slate-100"><td className="px-4 py-3 font-mono text-xs">{r.booking_code}</td><td className="px-4 py-3">{r.provider_services?.title||'Service'}</td><td className="px-4 py-3">{dateText(r.scheduled_date)}</td><td className="px-4 py-3">{r.scheduled_time_slot}</td><td className="px-4 py-3"><Status value={r.status}/></td></tr>)}</tbody></table></div>}</>}
 function ProviderPage({profile}){const [rows,setRows]=useState([]);const [error,setError]=useState('');const load=async()=>{const {data,error}=await supabase.from('bookings').select('id,booking_code,status,scheduled_date,scheduled_time_slot,customer_requirements').order('created_at',{ascending:false});setRows(data||[]);setError(error?.message||'');};useEffect(()=>{load();},[]);const change=async(id,status)=>{const {error}=await supabase.from('bookings').update({status}).eq('id',id);if(error)setError(error.message);else load();};return <><PageHeading title="Provider workspace" subtitle={'Welcome, '+(profile?.full_name||'provider')+'. Manage incoming service requests.'}/><Notice text={profile?.provider_verification_status!=='approved'?'Your provider account is awaiting administrator approval. Listings and bookings are restricted until approval.':error}/><div className="space-y-3">{rows.map(r=><article key={r.id} className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-mono text-xs text-slate-500">{r.booking_code}</p><p className="mt-1 font-bold">{dateText(r.scheduled_date)} · {r.scheduled_time_slot}</p><p className="mt-1 text-sm text-slate-500">{r.customer_requirements||'No extra requirements'}</p></div><div className="flex items-center gap-2"><Status value={r.status}/>{r.status==='Pending'&&<><button onClick={()=>change(r.id,'Accepted')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Accept</button><button onClick={()=>change(r.id,'Rejected')} className="rounded-lg border px-3 py-2 text-xs font-bold">Reject</button></>}{r.status==='Accepted'&&<button onClick={()=>change(r.id,'In Progress')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Start</button>}{r.status==='In Progress'&&<button onClick={()=>change(r.id,'Completed')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Complete</button>}</div></div></article>)}</div>{rows.length===0&&<Empty title="No booking requests" detail="Requests for your services will appear here."/>}</>}
