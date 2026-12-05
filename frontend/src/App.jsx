@@ -76,8 +76,8 @@ function AppShell() {
         <Route path="/book/:serviceId" element={<Protected session={session}><BookingPage/></Protected>}/>
         <Route path="/bookings" element={<Protected session={session}><BookingsPage/></Protected>}/>
         <Route path="/payment/demo" element={<Protected session={session}><DemoPaymentPage/></Protected>}/>
-        <Route path="/provider" element={<Protected session={session} role="provider"><ProviderPage profile={profile}/></Protected>}/>
-        <Route path="/admin" element={<Protected session={session} role="admin"><AdminPage/></Protected>}/>
+        <Route path="/provider" element={<Protected session={session} profile={profile} role="provider"><ProviderPage profile={profile}/></Protected>}/>
+        <Route path="/admin" element={<Protected session={session} profile={profile} role="admin"><AdminPage/></Protected>}/>
         <Route path="*" element={<NotFound/>}/>
       </Routes>
     </main>
@@ -85,9 +85,11 @@ function AppShell() {
   </div>;
 }
 
-function Protected({ session, role, children }) {
+function Protected({ session, profile, role, children }) {
   if (!session) return <Navigate to="/login" replace/>;
-  if (role && role !== 'admin' && role !== 'provider') return <Navigate to="/" replace/>;
+  if (!profile) return <Loading/>;
+  if (profile.account_status !== 'active') return <Empty title="Account unavailable" detail="Your account is not active. Contact TankSathi support."/>;
+  if (role && profile.role !== role) return <Navigate to={profile.role === 'admin' ? '/admin' : profile.role === 'provider' ? '/provider' : '/bookings'} replace/>;
   return children;
 }
 
