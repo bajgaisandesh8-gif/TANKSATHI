@@ -1,1036 +1,122 @@
-import { useEffect, useState } from 'react';
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Link,
-  useNavigate,
-  useParams,
-} from 'react-router-dom';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Droplets,
-  ShieldCheck,
-  Loader2,
-  Mail,
-  Search,
-  Calendar,
-  Clock,
-  QrCode,
-  CreditCard,
-  Info,
-  Clock as ClockIcon,
-  CheckCircle as CheckIcon,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Activity, CalendarDays, CheckCircle2, ChevronRight, Droplets, LogOut, MapPin, Menu, ShieldCheck, UserRound, Wallet, Wrench, X } from 'lucide-react';
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase.js';
 
-let isAuthChecked = false;
+const BRAND = 'TankSathi';
+const money = (value) => value == null ? 'Quotation' : new Intl.NumberFormat('en-NP', { style: 'currency', currency: 'NPR', maximumFractionDigits: 0 }).format(Number(value));
+const dateText = (value) => value ? new Date(value).toLocaleDateString('en-NP', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
-/**
- * Initialize auth check once on first render
- */
-useEffect(() => {
-  if (isAuthChecked) return;
-  isAuthChecked = true;
-
-  if (!isSupabaseConfigured || !supabase) return;
-
-  supabase.auth.getUser().then(({ data, error }) => {
-    if (data?.user) {
-      localStorage.setItem('tanksathi-user-role', data.user.role);
-      // Redirect to role-appropriate dashboard
-      const redirectMap = { customer: '/customer', provider: '/provider', admin: '/admin' };
-      const target = redirectMap[data.user.role] || '/login';
-      setTimeout(() => (window.location.href = target), 100);
-    }
-  }).catch(() => {});
-}, []);
-
-export default function App() {
-  // If auth not yet checked, show foundation status page
-  if (!isAuthChecked) {
-    return (
-      <main className="min-h-screen bg-light-surface flex items-center justify-center p-page-margin">
-        <section className="max-w-lg w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl shadow-sm space-y-gutter-md">
-          <div className="flex items-center gap-gutter-sm text-light-primary">
-            <Droplets className="w-5 h-5 text-accent" />
-            <div>
-              <h1 className="font-headline text-headline-sm text-light-primary">TankSathi</h1>
-              <p className="font-body text-body-sm text-light-on-surface-variant">
-                Biratnagar, Nepal
-              </p>
-            </div>
-          </div>
-          <p className="font-body text-body-md text-light-on-surface-variant">
-            Phase 2 foundation: React, Vite, Tailwind CSS design tokens, and Supabase client integration.
-          </p>
-          <div className="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Design System Ready</span>
-          </div>
-        </section>
-      </main>
-    );
-  }
-
-  // Auth checked - show app shell with routing
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/about" element={<AboutPage />} />
-
-        {/* Customer routes */}
-        <Route path="/customer" element={<CustomerDashboard />} />
-        <Route path="/bookings" element={<BookingHistory />} />
-        <Route path "/profile" element={<ProfilePage />} />
-        <Route path "/booking/:id" element={<BookingDetailPage />} />
-        <Route path "/payment/demo" element={<DemoPaymentPage />} />
-        <Route path "/service/:id" element={<ServiceDetailPage />} />
-
-        {/* Provider routes */}
-        <Route path "/provider" element={<ProviderDashboard />} />
-        <Route path "/provider/requests" element={<ProviderRequestsPage />} />
-        <Route path "/provider/services" element={<ProviderServicesPage />} />
-        <Route path "/provider/earnings" element={<ProviderEarningsPage />} />
-        <Route path "/provider/profile" element={<ProviderProfilePage />} />
-
-        {/* Admin routes */}
-        <Route path "/admin" element={<AdminDashboard />} />
-        <Route path "/admin/users" element={<AdminUsersPage />} />
-        <Route path "/admin/providers" element={<AdminProvidersPage />} />
-        <Route path "/admin/bookings" element={<AdminBookingsPage />} />
-        <Route path "/admin/payments" element={<AdminPaymentsPage />} />
-        <Route path "/admin/services" element={<AdminServicesPage />} />
-      </Routes>
-    </BrowserRouter>
-  );
+function App() {
+  return <BrowserRouter><AppShell /></BrowserRouter>;
 }
 
-/** Navbar component used across all pages */
-const Navbar = () => {
-  const userRole = localStorage.getItem('tanksathi-user-role');
-  const isAuthenticated = !!localStorage.getItem('tanksathi-auth-token');
-
-  const menuItems = [
-    { label: 'Home', path: '/' },
-    { label: 'About', path: '/about' },
-  ];
-
-  const authItems = [];
-  if (userRole === 'customer') {
-    authItems.push(
-      { label: 'Dashboard', path: '/customer' },
-      { label: 'Booking History', path: '/bookings' },
-      { label: 'Profile', path: '/profile' }
-    );
-  } else if (userRole === 'provider') {
-    authItems.push(
-      { label: 'Dashboard', path: '/provider' },
-      { label: 'Booking Requests', path: '/provider/requests' },
-      { label: 'My Services', path: '/provider/services' },
-      { label: 'Earnings', path: '/provider/earnings' }
-    );
-  } else if (userRole === 'admin') {
-    authItems.push(
-      { label: 'Dashboard', path: '/admin' },
-      { label: 'Users', path: '/admin/users' },
-      { label: 'Providers', path: '/admin/providers' },
-      { label: 'Bookings', path: '/admin/bookings' },
-      { label: 'Payments', path: '/admin/payments' }
-    );
-  }
-
-  return (
-    <nav className="bg-light-surface border-b border-light-outline-variant p-2">
-      <div className="max-w-screen-xl mx-auto flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <Droplets className="w-5 h-5 text-brand-navy" />
-          <span className="font-medium text-light-primary">TankSathi</span>
-        </div>
-        <div className="flex items-center gap-2 text-light-on-surface-variant text-sm">
-          {menuItems.map((item) => (
-            <Link key={item.label} to={item.path} className="hover:text-brand-navy transition-colors">
-              {item.label}
-            </Link>
-          ))}
-          {authItems.map((item) => (
-            <Link key={item.label} to={item.path} className="hover:text-brand-navy transition-colors ml-2">
-              {item.label}
-            </Link>
-          ))}
-          {isAuthenticated ? (
-            <span className="text-light-on-surface-variant">
-              {userRole ? userRole : 'user'}
-            </span>
-          ) : (
-            <Link to="/login" className="hover:text-brand-navy transition-colors">
-              Login
-            </Link>
-          )}
-        </div>
-      </div>
-    </nav>
-  );
-};
-
-/* ============================================================
-   PUBLIC PAGES
-   ==========================================================*/
-
-const HomePage = () => {
-  return (
-    <section className="min-h-screen bg-gradient-to-b from-brand-navy to-teal-100">
-      <div className="max-w-3xl mx-auto px-4 py-12 text-center">
-        <Droplets className="w-12 h-12 text-brand-navy mx-auto mb-6" />
-        <h1 className="font-headline text-3xl font-bold text-brand-navy mb-2">TankSathi</h1>
-        <p className="text-light-on-surface-variant text-lg mb-8">
-          Professional water tank cleaning and septic tank maintenance services in Biratnagar.
-        </p>
-        <Link
-          to="/login"
-          className="inline-block bg-brand-navy text-light-on-primary px-6 py-3 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-        >
-          Get Started
-        </Link>
-      </div>
-    </section>
-  );
-};
-
-const AboutPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">About TankSathi</h2>
-      <p className="text-light-on-surface-variant mb-6">
-        Connecting households and businesses with reliable service providers for water tank cleaning and septic tank maintenance.
-      </p>
-      <p className="text-light-on-surface-variant">
-        Based in Biratnagar, Nepal, serving the local community with professional maintenance services.
-      </p>
-    </div>
-  </section>
-);
-
-/* ============================================================
-   AUTH PAGES
-   ==========================================================*/
-
-const LoginPage = () => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-
-  return (
-    <section className="max-w-md mx-auto p-4">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-6">Login</h2>
-      {error && (
-        <div className="bg-warning-container border-warning/20 text-warning/60 rounded p-3 mb-4">
-          <p className="text-warning text-sm">{error}</p>
-        </div>
-      )}
-      <form>
-        <div>
-          <label className="block text-light-on-surface-variant mb-2">Email</label>
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            required
-            className="w-full border rounded p-2 focus:border-brand-navy"
-          />
-        </div>
-        <div>
-          <label className="block text-light-on-surface-variant mb-2">Password</label>
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            required
-            className="w-full border rounded p-2 focus:border-brand-navy"
-          />
-        </div>
-        <button
-          type="submit"
-          className="w-full bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-        >
-          Sign In
-        </button>
-      </form>
-      <p className="text-light-on-surface-variant text-center mt-4">
-        <Link to="/register" className="text-brand-navy underline">Create account</Link>
-      </p>
-    </section>
-  );
-};
-
-const RegisterPage = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [role, setRole] = useState('customer');
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-
-  return (
-    <section className="max-w-md mx-auto p-4">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-6">Register</h2>
-      {error && (
-        <div className="bg-warning-container border-warning/20 text-warning/60 rounded p-3 mb-4">
-          <p className="text-warning text-sm">{error}</p>
-        </div>
-      )}
-      <form>
-        <div className="space-y-3">
-          <div>
-            <label className="block text-light-on-surface-variant mb-2">Full Name</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              type="text"
-              required
-              className="w-full border rounded p-2 focus:border-brand-navy"
-            />
-          </div>
-          <div>
-            <label className="block text-light-on-surface-variant mb-2">Email</label>
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              type="email"
-              required
-              className="w-full border rounded p-2 focus:border-brand-navy"
-            />
-          </div>
-          <div className="flex gap-2">
-            <label className="flex-1 block text-light-on-surface-variant mb-2">Role</label>
-            <select
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="border rounded p-2 flex-1 focus:border-brand-navy"
-            >
-              <option value="customer">Customer</option>
-              <option value="provider">Provider</option>
-            </select>
-          </div>
-        </div>
-        <button
-          type="submit"
-          className="w-full bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-        >
-          Create Account
-        </button>
-        <p className="text-light-on-surface-variant text-center mt-3">
-          <Link to="/login" className="text-brand-navy underline">Already have account?</Link>
-        </p>
-      </form>
-    </section>
-  );
-};
-
-/* ============================================================
-   SERVICE PAGES
-   ==========================================================*/
-
-const ServiceDetailPage = () => {
-  const { id } = useParams();
-  const [service, setService] = useState(null);
+function AppShell() {
+  const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
 
-  useEffect(() => {
-    const demoServices = {
-      'water-tank-cleaning': {
-        id: 'water-tank-cleaning',
-        name: 'Water Tank Cleaning',
-        description:
-          'Professional cleaning, sludge removal, high-pressure washing, and sanitization for overhead and underground residential or commercial water storage tanks in Biratnagar and surrounding areas.',
-        is_active: true,
-        pricingType: 'quotation',
-        duration: '2-4 hours',
-        features: [
-          'Overhead and underground tanks',
-          'Sludge removal',
-          'High-pressure washing',
-          'Sanitization and disinfection',
-        ],
-        eligibility: ['Residential properties', 'Commercial buildings', 'Hotels and restaurants'],
-      },
-      'septic-tank-maintenance': {
-        id: 'septic-tank-maintenance',
-        name: 'Septic Tank Maintenance',
-        description:
-          'Safe septic tank desludging, vacuum pumping, blockage inspection, and hygienic waste disposal services for households, hotels, hostels, schools, and commercial buildings.',
-        is_active: true,
-        pricingType: 'starting_from',
-        duration: '3-6 hours',
-        features: [
-          'Vacuum pumping',
-          'Blockage inspection',
-          'Hygienic waste disposal',
-          'Commercial and household',
-        ],
-        eligibility: ['Households', 'Hotels and hostels', 'Schools and colleges'],
-      },
-    };
-
-    const s = demoServices[id];
-    if (s) {
-      setService(s);
-    }
-    setLoading(false);
-  }, [id]);
-
-  if (loading || !service) {
-    return (
-      <section className="py-12">
-        <div className="max-w-2xl mx-auto text-center">
-          <Loader2 className="w-16 h-16 mx-auto mb-4 text-brand-navy" />
-          <p className="text-light-on-surface-variant">Loading service details...</p>
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <section className="py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        <NavbarDashboard />
-
-        {/* Service Header */}
-        <div className="bg-gradient-to-b from-brand-navy to-teal-100 rounded-2xl overflow-hidden mb-8">
-          <div className="p-6">
-            <h1 className="font-headline text-3xl font-bold text-brand-navy mb-2">
-              {service.name}
-            </h1>
-            <p className="text-light-on-surface-variant text-sm mb-4">
-              {service.service_area || 'Biratnagar'} Province
-            </p>
-            <div className="flex items-baseline gap-3">
-              {service.rating && (
-                <>
-                  {[...Array(5)].map((_, i) => (
-                    <AlertCircle
-                      key={i}
-                      className={i < service.rating
-                        ? 'text-brand-navy'
-                        : 'text-light-on-surface-variant/60'}
-                    />
-                  ))}
-                  <span className="text-light-on-surface-variant text-sm mx-1">
-                    {service.rating?.toFixed(1)} ({service.totalReviews || 0})
-                  </span>
-                </>
-              )}
-              {service.pricingType === 'quotation' && (
-                <span className="bg-brand-navy/10 text-brand-navy text-xs rounded px-2 py-1 ml-2">
-                  Quotation
-                </span>
-              )}
-              {service.pricingType === 'starting_from' && (
-                <span className="bg-teal-600/10 text-teal-400 text-xs rounded px-2 py-1 ml-2">
-                  {service.pricingType} NPR
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Description */}
-        <div className="mb-6">
-          <h3 className="font-headline text-xl font-bold text-brand-navy mb-4">
-            Service Description
-          </h3>
-          <p className="text-light-on-surface-variant leading-relaxed">
-            {service.description}
-          </p>
-        </div>
-
-        {/* Features */}
-        {service.features && (
-          <div className="mb-6">
-            <h3 className="font-headline text-xl font-bold text-brand-navy mb-3">Key Features</h3>
-            <div className="grid grid-cols-2 gap-3">
-              {service.features.map((feature, i) => (
-                <div key={i} className="bg-light-surface-container-lowest rounded p-3 flex items-start">
-                  <Mail className="w-4 h-4 text-brand-navy flex-shrink-0 mt-0.5" />
-                  <span className="text-light-on-surface-variant flex-1">{feature}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Eligibility */}
-        {service.eligibility && (
-          <div className="mb-6">
-            <h3 className="font-headline text-xl font-bold text-brand-navy mb-3">Eligible For</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {service.eligibility.map((elig, i) => (
-                <span key={i} className="bg-brand-navy/10 text-brand-navy text-xs rounded px-3 py-1">
-                  {elig}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* CTA */}
-        <div className="pt-6 border-t border-light-outline-variant">
-          <h3 className="font-headline text-xl font-bold text-brand-navy mb-4">
-            Book This Service
-          </h3>
-          <p className="text-light-on-surface-variant mb-4">
-            Select your address, preferred date & time, and submit your request.
-          </p>
-          <Link
-            to="/bookings"
-            className="w-full bg-brand-navy text-light-on-primary px-6 py-3 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-          >
-            Book Now
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-/* ============================================================
-   CUSTOMER JOURNEY PAGES
-   ==========================================================*/
-
-const CustomerDashboard = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Welcome</h2>
-      <p className="text-light-on-surface-variant">
-        Use the menu above to navigate your dashboard.
-      </p>
-    </div>
-  </section>
-);
-
-const BookingFormPage = () => {
-  const { id } = useParams(); // service slug
-  const navigate = useNavigate();
-
-  // Form state
-  const [form, setForm] = useState({
-    serviceId: id || '',
-    address: '',
-    addressDetail: '',
-    city: 'Biratnagar',
-    ward: '',
-    scheduledDate: '',
-    scheduledTime: '',
-    customerRequirements: '',
-  });
-
-  // Available service
-  const [service, setService] = useState({
-    name: 'Water Tank Cleaning',
-    pricingType: 'quotation',
-    duration: '2-4 hours',
-  });
-
-  // Addresses from localStorage
-  const [addresses, setAddresses] = useState([]);
-  const [newAddress, setNewAddress] = useState({
-    addressTitle: '',
-    addressDetail: '',
-    city: 'Biratnagar',
-    ward: '',
-  });
-
-  useEffect(() => {
-    if (id === 'water-tank-cleaning') {
-      setService({ name: 'Water Tank Cleaning', pricingType: 'quotation', duration: '2-4 hours' });
-    } else if (id === 'septic-tank-maintenance') {
-      setService({ name: 'Septic Tank Maintenance', pricingType: 'starting_from', duration: '3-6 hours' });
-    }
-    const saved = localStorage.getItem('tanksathi-user-addresses');
-    if (saved) setAddresses(JSON.parse(saved));
-  }, [id]);
-
-  useEffect(() => {
-    localStorage.setItem('tanksathi-user-addresses', JSON.stringify(addresses));
-  }, [addresses]);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+  const refreshProfile = async (user) => {
+    if (!user || !supabase) { setProfile(null); return; }
+    const { data } = await supabase.from('profiles').select('id,full_name,email,role,account_status,provider_verification_status').eq('id', user.id).maybeSingle();
+    setProfile(data || null);
   };
 
-  const handleWardChange = (e) => {
-    const ward = parseInt(e.target.value, 10);
-    if (!isNaN(ward) && ward > 0 && ward <= 50) {
-      setForm({ ...form, ward });
-    }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!form.address || !form.scheduledDate || !form.scheduledTime) {
-      setError('Please fill in all required fields (address, date, time).');
-      return;
-    }
-    setError('');
-
-    const mockBooking = {
-      id: `TS-${Date.now().toString(36).slice(1).toUpperCase()}`,
-      bookingCode: `TS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
-      status: 'Pending',
-      createdAt: new Date().toISOString(),
-      service: form.serviceId,
-      address: form.address,
-      ...form,
-    };
-
-    // Simulate API delay
-    setTimeout(() => {
-      navigate('/payment/demo', {
-        state: { booking: mockBooking },
-      });
-    }, 1000);
-  };
-
-  if (form.address === '') {
-    return null; // Will render after address selection
-  }
-
-  return (
-    <section className="py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        <NavbarDashboard />
-        <div className="p-6 bg-light-surface-container-lowest rounded-2xl border border-light-outline-variant">
-          <h2 className="font-headline text-2xl font-bold text-brand-navy mb-6">Book Service</h2>
-
-          {/* Service Summary */}
-          {service && (
-            <div className="mb-6 p-4 bg-brand-navy/5 rounded rounded-br-0">
-              <div className="flex items-baseline gap-2">
-                <Droplets className="w-4 h-4 text-brand-navy" />
-                <span className="font-medium text-light-primary">{service.name}</span>
-                <span className="text-xs text-light-on-surface-variant">
-                  {service.pricingType === 'quotation' ? 'Quotation-based' : 'NPR'}
-                </span>
-              </div>
-              <p className="text-light-on-surface-variant text-sm mt-1">
-                Estimated duration: {service.duration}
-              </p>
-            </div>
-          )}
-
-          {/* Error */}
-          {error && (
-            <div className="bg-warning-container border-warning/20 text-warning/60 rounded p-3 mb-4">
-              <p className="text-warning text-sm">{error}</p>
-            </div>
-          )}
-
-          {/* Address Selection */}
-          <div className="mb-6">
-            <h3 className="font-headline text-lg font-bold text-brand-navy mb-4">
-              Select Address
-            </h3>
-            <p className="text-light-on-surface-variant text-sm mb-3">
-              Choose an existing address or add a new one.
-            </p>
-
-            {/* Existing Addresses */}
-            {addresses.length > 0 && (
-              <div className="mb-4">
-                <p className="text-light-on-surface-variant text-sm mb-2">Saved Addresses:</p>
-                <div className="space-y-1">
-                  {addresses.map((addr, idx) => (
-                    <div
-                      key={idx}
-                      className={
-                        form.address === addr.addressTitle
-                          ? 'bg-brand-navy/10 text-brand-navy border border-brand-navy rounded p-2'
-                          : 'text-light-on-surface-variant hover:text-brand-navy cursor-pointer rounded p-2 transition-colors'
-                      }
-                      onClick={() => setForm({ ...form, address: addr.addressTitle })}
-                    >
-                      <span className="font-medium">{addr.addressTitle}</span>
-                      <span className="text-xs text-light-on-surface-variant">
-                        {addr.ward ? `Ward ${addr.ward}` : ''}
-                        {addr.city && addr.city !== 'Biratnagar' && `, ${addr.city}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Add New Address */}
-            <div className="mt-4 p-3 bg-light-surface rounded border-dashed border-light-outline-variant hover:border-brand-navy cursor-pointer transition-colors">
-              <Mail className="w-4 h-4 text-brand-navy mb-2 flex-shrink-0" />
-              <span className="text-light-on-surface-variant text-sm flex-1">
-                Add new address
-              </span>
-            </div>
-
-            {/* New Address Form */}
-            <form
-              className="mt-4 space-y-3 hidden"
-              id="newAddressForm"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const { addressTitle, addressDetail, city, ward } = {
-                  addressTitle: e.target.addressTitle.value,
-                  addressDetail: e.target.addressDetail.value,
-                  city: e.target.city.value,
-                  ward: parseInt(e.target.ward.value, 10),
-                };
-                if (addressTitle && addressDetail && !isNaN(ward) && ward > 0 && ward <= 50) {
-                  setAddresses((prev) => [...prev, { addressTitle, addressDetail, city: city || 'Biratnagar', ward }]);
-                  setForm({ ...form, address: addressTitle });
-                  const forms = document.querySelectorAll('#newAddressForm');
-                  forms.forEach((f) => (f.style.display = 'none'));
-                }
-              }}
-            >
-              <div>
-                <label className="block text-light-on-surface-variant mb-1">Address Title</label>
-                <input
-                  type="text"
-                  name="addressTitle"
-                  required
-                  value={newAddress.addressTitle}
-                  onChange={(e) => setNewAddress({ ...newAddress, addressTitle: e.target.value })}
-                  className="w-full border rounded p-2 focus:border-brand-navy"
-                />
-              </div>
-              <div>
-                <label className="block text-light-on-surface-variant mb-1">Address Detail</label>
-                <textarea
-                  name="addressDetail"
-                  rows={2}
-                  required
-                  value={newAddress.addressDetail}
-                  onChange={(e) => setNewAddress({ ...newAddress, addressDetail: e.target.value })}
-                  className="w-full border rounded p-2 focus:border-brand-navy"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-light-on-surface-variant mb-1">City</label>
-                  <select
-                    name="city"
-                    value={newAddress.city}
-                    onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })}
-                    className="w-full border rounded p-2 focus:border-brand-navy"
-                  >
-                    <option value="Biratnagar">Biratnagar</option>
-                    <option value="Kathmandu">Kathmandu</option>
-                    <option value="Pokhara">Pokhara</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-light-on-surface-variant mb-1">Ward</label>
-                  <input
-                    type="number"
-                    name="ward"
-                    min="1"
-                    max="50"
-                    required
-                    value={newAddress.ward || ''}
-                    onChange={handleWardChange}
-                    className="w-full border rounded p-2 focus:border-brand-navy"
-                  />
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const forms = document.querySelectorAll('#newAddressForm');
-                    forms.forEach((f) => (f.style.display = 'none'));
-                  }}
-                  className="text-light-on-surface-variant cancel"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="w-full bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-                >
-                  Save Address
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Booking Details Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input type="hidden" name="serviceId" value={form.serviceId} />
-
-            <div>
-              <label className="block text-light-on-surface-variant mb-2">Booking Address</label>
-              <p className="font-medium text-light-primary">{form.address || 'Select or add an address above'}</p>
-            </div>
-
-            <div>
-              <label className="block text-light-on-surface-variant mb-2">Scheduled Date</label>
-              <input
-                type="date"
-                name="scheduledDate"
-                value={form.scheduledDate}
-                onChange={handleInputChange}
-                required
-                className="w-full border rounded p-2 focus:border-brand-navy"
-                min={new Date().toISOString().split('T')[0]}
-              />
-            </div>
-
-            <div>
-              <label className="block text-light-on-surface-variant mb-2">Time Slot</label>
-              <select
-                name="scheduledTime"
-                value={form.scheduledTime}
-                onChange={handleInputChange}
-                required
-                className="w-full border rounded p-2 focus:border-brand-navy"
-              >
-                <option value="" disabled>
-                  Select time slot
-                </option>
-                <option value="09:00-11:00">9:00 AM - 11:00 AM</option>
-                <option value="11:00-13:00">11:00 AM - 1:00 PM</option>
-                <option value="13:00-15:00">1:00 PM - 3:00 PM</option>
-                <option value="15:00-17:00">3:00 PM - 5:00 PM</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-light-on-surface-variant mb-2">
-                Customer Requirements
-              </label>
-              <textarea
-                name="customerRequirements"
-                rows={3}
-                value={form.customerRequirements}
-                onChange={handleInputChange}
-                className="w-full border rounded p-2 focus:border-brand-navy"
-                placeholder="Any specific requirements (tank size, access instructions, etc.)"
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-brand-navy text-light-on-primary px-6 py-3 rounded-md font-medium transition-colors hover:bg-brand-navy/90"
-            >
-              {true ? 'Submit Booking Request' : 'Creating...'}
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const BookingHistory = () => {
-  const [bookings, setBookings] = useState([]);
-  const navigate = useNavigate();
-
   useEffect(() => {
-    const saved = localStorage.getItem('tanksathi-bookings');
-    if (saved) {
-      setBookings(JSON.parse(saved).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-    }
-    setLoading(false);
+    let alive = true;
+    if (!supabase) { setLoading(false); return; }
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      setSession(data.session);
+      await refreshProfile(data.session?.user);
+      if (alive) setLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      queueMicrotask(() => refreshProfile(next?.user));
+    });
+    return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('tanksathi-bookings', JSON.stringify(bookings));
-  }, [bookings]);
+  useEffect(() => setMobileOpen(false), [location.pathname]);
 
-  if (bookings.length === 0) {
-    return (
-      <section className="py-12">
-        <div className="max-w-2xl mx-auto p-4 text-center">
-          <Loader2 className="w-16 h-16 mx-auto mb-4 text-brand-navy" />
-          <h2 className="font-headline text-2xl font-bold text-brand-navy mb-2">No Bookings Yet</h2>
-          <p className="text-light-on-surface-variant mb-6">Create your first booking to see it here.</p>
-          <Link to="/services" className="bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium">
-            Browse Services
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  const signOut = async () => { if (supabase) await supabase.auth.signOut(); setSession(null); setProfile(null); };
 
-  return (
-    <section className="py-12">
-      <div className="max-w-4xl mx-auto px-4">
-        <NavbarDashboard />
-        <div className="space-y-4">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline text-2xl font-bold text-brand-navy">Booking History</h2>
-            <Link to="/bookings/new" className="bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium">
-              New Booking
-            </Link>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full bg-light-surface-container-lowest rounded-2xl overflow-hidden">
-              <thead>
-                <tr className="border-b border-light-outline-variant">
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Booking Code</th>
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Service</th>
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Address</th>
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Status</th>
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Date</th>
-                  <th className="p-3 text-left text-light-primary font-medium text-sm">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {bookings.map((b) => (
-                  <tr key={b.id} className="border-b border-light-outline-variant">
-                    <td className="p-3 font-medium">{b.bookingCode}</td>
-                    <td className="p-3">
-                      {b.service === 'water-tank-cleaning' ? 'Water Tank Cleaning' : b.service === 'septic-tank-maintenance' ? 'Septic Tank Maintenance' : b.service}
-                    </td>
-                    <td className="p-3">{b.address || 'Address not specified'}</td>
-                    <td className="p-3">
-                      <span className={b.status === 'Completed' ? 'bg-green-100 text-green-800 text-xs px-2 rounded' : b.status === 'Pending' ? 'bg-brand-navy/10 text-brand-navy text-xs px-2 rounded' : 'bg-teal-100 text-teal-800 text-xs px-2 rounded'}>
-                        {b.status}
-                      </span>
-                    </td>
-                    <td className="p-3">{b.scheduledDate ? new Date(b.scheduledDate).toLocaleDateString('en-NP') : 'Not set'}</td>
-                    <td className="p-3"><Link to={`/booking/${b.id}`} className="text-brand-navy text-sm underline">View</Link></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+  if (loading) return <div className="min-h-screen grid place-items-center text-slate-600"><div className="text-center"><Droplets className="mx-auto mb-3 text-teal-600" size={34}/><p>Loading TankSathi…</p></div></div>;
+
+  const role = profile?.role;
+  const nav = [
+    ['Home', '/'], ['Services', '/services'],
+    ...(role === 'customer' ? [['My bookings', '/bookings']] : []),
+    ...(role === 'provider' ? [['Provider workspace', '/provider']] : []),
+    ...(role === 'admin' ? [['Admin', '/admin']] : []),
+  ];
+
+  return <div className="min-h-screen bg-slate-50 text-slate-900">
+    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-slate-900"><span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-700 text-white"><Droplets size={21}/></span>Tank<span className="text-teal-700">Sathi</span></Link>
+        <nav className="hidden items-center gap-6 md:flex">{nav.map(([label, href]) => <Link key={href} to={href} className="text-sm font-medium text-slate-600 hover:text-teal-700">{label}</Link>)}</nav>
+        <div className="hidden items-center gap-3 md:flex">{session ? <><span className="text-sm text-slate-500">{profile?.full_name || session.user.email}</span><button onClick={signOut} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50"><LogOut size={15}/> Sign out</button></> : <><Link to="/login" className="text-sm font-semibold text-slate-700">Log in</Link><Link to="/register" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Get started</Link></>}</div>
+        <button aria-label="Toggle navigation" className="md:hidden" onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X/> : <Menu/>}</button>
       </div>
-    </section>
-  );
-};
+      {mobileOpen && <div className="border-t border-slate-100 px-4 py-3 md:hidden"><div className="flex flex-col gap-3">{nav.map(([label, href]) => <Link key={href} to={href} className="py-1 text-sm font-medium">{label}</Link>)}{session ? <button onClick={signOut} className="text-left text-sm">Sign out</button> : <Link to="/login">Log in</Link>}</div></div>}
+    </header>
+    {!isSupabaseConfigured && <div className="mx-auto mt-4 max-w-7xl px-4"><div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Setup required:</strong> {supabaseConfigError}. Public pages work, but account and booking features need these Vercel environment variables.</div></div>}
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <Routes>
+        <Route path="/" element={<HomePage/>}/>
+        <Route path="/about" element={<AboutPage/>}/>
+        <Route path="/services" element={<ServicesPage/>}/>
+        <Route path="/service/:slug" element={<ServicePage/>}/>
+        <Route path="/login" element={session ? <Navigate to={role === 'provider' ? '/provider' : role === 'admin' ? '/admin' : '/bookings'} replace/> : <AuthPage mode="login"/>}/>
+        <Route path="/register" element={session ? <Navigate to="/" replace/> : <AuthPage mode="register"/>}/>
+        <Route path="/book/:serviceId" element={<Protected session={session}><BookingPage/></Protected>}/>
+        <Route path="/bookings" element={<Protected session={session}><BookingsPage/></Protected>}/>
+        <Route path="/payment/demo" element={<Protected session={session}><DemoPaymentPage/></Protected>}/>
+        <Route path="/provider" element={<Protected session={session} profile={profile} role="provider"><ProviderPage profile={profile}/></Protected>}/>
+        <Route path="/admin" element={<Protected session={session} profile={profile} role="admin"><AdminPage/></Protected>}/>
+        <Route path="*" element={<NotFound/>}/>
+      </Routes>
+    </main>
+    <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>© {new Date().getFullYear()} TankSathi · Biratnagar, Nepal</span><span>Reliable home maintenance, made simpler.</span></div></footer>
+  </div>;
+}
 
-/* ============================================================
-   PROVIDER PAGES (skeleton)
-   ==========================================================*/
+function Protected({ session, profile, role, children }) {
+  if (!session) return <Navigate to="/login" replace/>;
+  if (!profile) return <Loading/>;
+  if (profile.account_status !== 'active') return <Empty title="Account unavailable" detail="Your account is not active. Contact TankSathi support."/>;
+  if (role && profile.role !== role) return <Navigate to={profile.role === 'admin' ? '/admin' : profile.role === 'provider' ? '/provider' : '/bookings'} replace/>;
+  return children;
+}
 
-const ProviderDashboard = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Provider Dashboard</h2>
-      <p className="text-light-on-surface-variant">Provider features coming soon.</p>
-    </div>
-  </section>
-);
+function HomePage() {
+  return <><section className="overflow-hidden rounded-3xl bg-slate-950 px-6 py-16 text-white sm:px-12 sm:py-24"><div className="max-w-3xl"><div className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-300/30 bg-teal-300/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-200"><ShieldCheck size={14}/> Trusted local service marketplace</div><h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Clean water starts with a <span className="text-teal-300">clean tank.</span></h1><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Find local professionals for water tank cleaning and septic tank maintenance in Biratnagar. Book a service, track requests and stay on top of home maintenance.</p><div className="mt-8 flex flex-wrap gap-3"><Link to="/services" className="rounded-xl bg-teal-400 px-6 py-3 font-bold text-slate-950 hover:bg-teal-300">Explore services <ChevronRight className="ml-1 inline" size={17}/></Link><Link to="/about" className="rounded-xl border border-white/20 px-6 py-3 font-semibold text-white hover:bg-white/10">How it works</Link></div></div></section><section className="grid gap-4 py-10 sm:grid-cols-3">{[['01','Choose a service','Browse available services and verified providers.'],['02','Send a booking request','Select your address and preferred time slot.'],['03','Track the work','Follow booking status from your dashboard.']].map(([n,t,d])=><article key={n} className="rounded-2xl border border-slate-200 bg-white p-6"><span className="font-mono text-sm font-bold text-teal-700">{n}</span><h2 className="mt-3 text-lg font-bold">{t}</h2><p className="mt-2 text-sm leading-6 text-slate-600">{d}</p></article>)}</section></>;
+}
+function AboutPage(){return <section className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-sm"><h1 className="text-3xl font-bold">About TankSathi</h1><p className="mt-4 leading-7 text-slate-600">TankSathi connects households and businesses in Biratnagar with service providers for water tank cleaning and septic tank maintenance. Customers can request appointments and track progress while providers manage their assigned work.</p><p className="mt-3 text-sm text-slate-500">Provider accounts require administrator approval before services can be listed.</p></section>}
 
-const ProviderRequestsPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Booking Requests</h2>
-      <p className="text-light-on-surface-variant">Pending provider requests.</p>
-    </div>
-  </section>
-);
+function AuthPage({mode}) {
+  const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [role,setRole]=useState('customer'); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [notice,setNotice]=useState('');
+  const navigate=useNavigate();
+  const submit=async(e)=>{e.preventDefault();setError('');setNotice('');if(!supabase){setError('Supabase is not configured.');return;}setBusy(true);try{if(mode==='register'){const {data,error:err}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,requested_role:role}}});if(err)throw err;if(data.session)navigate('/');else setNotice('Account created. Check your email to confirm the account, then log in.');}else{const {error:err}=await supabase.auth.signInWithPassword({email,password});if(err)throw err;navigate('/');}}catch(err){setError(err.message||'Authentication failed.');}finally{setBusy(false);}};
+  return <section className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm"><h1 className="text-2xl font-bold">{mode==='login'?'Welcome back':'Create your account'}</h1><p className="mt-2 text-sm text-slate-500">{mode==='login'?'Log in to manage your TankSathi bookings.':'Register as a customer or apply as a service provider.'}</p><form onSubmit={submit} className="mt-6 space-y-4">{mode==='register'&&<Field label="Full name"><input required value={name} onChange={e=>setName(e.target.value)} className="field" autoComplete="name"/></Field>}<Field label="Email"><input required type="email" value={email} onChange={e=>setEmail(e.target.value)} className="field" autoComplete="email"/></Field><Field label="Password"><input required minLength={8} type="password" value={password} onChange={e=>setPassword(e.target.value)} className="field" autoComplete={mode==='login'?'current-password':'new-password'}/></Field>{mode==='register'&&<Field label="Account type"><select className="field" value={role} onChange={e=>setRole(e.target.value)}><option value="customer">Customer</option><option value="provider">Service provider (approval required)</option></select></Field>}{error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}{notice&&<p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}<button disabled={busy} className="w-full rounded-xl bg-teal-700 px-4 py-3 font-bold text-white disabled:opacity-50">{busy?'Please wait…':mode==='login'?'Log in':'Create account'}</button></form><p className="mt-5 text-center text-sm text-slate-500">{mode==='login'?"New to TankSathi? ":"Already registered? "}<Link className="font-semibold text-teal-700" to={mode==='login'?'/register':'/login'}>{mode==='login'?'Create an account':'Log in'}</Link></p></section>;
+}
+function Field({label,children}){return <label className="block text-sm font-semibold text-slate-700">{label}<div className="mt-1.5">{children}</div></label>}
+function ServicesPage(){const [items,setItems]=useState([]);const [busy,setBusy]=useState(true);const [error,setError]=useState('');useEffect(()=>{let active=true;(async()=>{if(!supabase){setBusy(false);return;}const {data,error}=await supabase.from('services').select('id,name,slug,description').eq('is_active',true).order('name');if(active){setItems(data||[]);setError(error?.message||'');setBusy(false);}})();return()=>{active=false;};},[]);return <><PageHeading title="Available services" subtitle="Choose the maintenance service you need."/><Notice text={error}/>{busy?<Loading/>:items.length===0?<Empty title="No services available" detail="Service categories will appear here once configured."/>:<div className="grid gap-5 md:grid-cols-2">{items.map(s=><article key={s.id} className="rounded-2xl border border-slate-200 bg-white p-6"><div className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-teal-50 text-teal-700"><Droplets/></div><h2 className="text-xl font-bold">{s.name}</h2><p className="mt-2 min-h-16 text-sm leading-6 text-slate-600">{s.description}</p><Link to={'/service/'+s.slug} className="mt-5 inline-flex items-center font-bold text-teal-700">View service <ChevronRight size={17}/></Link></article>)}</div>}</>}
+function ServicePage(){const {slug}=useParams();const [service,setService]=useState(null);const [providers,setProviders]=useState([]);const [busy,setBusy]=useState(true);useEffect(()=>{let active=true;(async()=>{if(!supabase){setBusy(false);return;}const {data}=await supabase.from('services').select('*').eq('slug',slug).eq('is_active',true).maybeSingle();if(!active)return;setService(data);if(data){const {data:offers}=await supabase.from('provider_services').select('id,title,price,pricing_type,description,service_area,provider_id').eq('service_id',data.id).eq('is_active',true).eq('is_available',true);const {data:profiles}=await supabase.from('public_providers').select('id,full_name,business_name,avatar_url').in('id',(offers||[]).map(x=>x.provider_id));const map=new Map((profiles||[]).map(p=>[p.id,p]));setProviders((offers||[]).filter(o=>map.has(o.provider_id)).map(o=>({...o,provider:map.get(o.provider_id)})));}setBusy(false);})();return()=>{active=false;};},[slug]);if(busy)return <Loading/>;if(!service)return <Empty title="Service not found" detail="This service may be unavailable."/>;return <><Link to="/services" className="text-sm font-semibold text-teal-700">← All services</Link><div className="mt-4 rounded-2xl bg-slate-950 p-8 text-white"><p className="text-sm font-semibold uppercase tracking-wider text-teal-300">TankSathi service</p><h1 className="mt-2 text-3xl font-bold">{service.name}</h1><p className="mt-3 max-w-2xl leading-7 text-slate-300">{service.description}</p></div><PageHeading title="Approved providers" subtitle="Only active services from approved providers are listed."/><div className="grid gap-4 md:grid-cols-2">{providers.map(p=><article key={p.id} className="rounded-xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{p.title}</h2><p className="mt-1 text-sm text-slate-500">{p.provider.business_name||p.provider.full_name} · {p.service_area}</p><p className="mt-3 text-lg font-bold text-teal-800">{p.pricing_type==='quotation'?'Request a quotation':money(p.price)}</p><Link to={'/book/'+p.id} className="mt-4 inline-block rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white">Request booking</Link></article>)}</div>{providers.length===0&&<Empty title="No approved providers yet" detail="There are currently no available provider listings for this service."/>}</>}
+function BookingPage(){const {serviceId}=useParams();const navigate=useNavigate();const [offer,setOffer]=useState(null);const [addresses,setAddresses]=useState([]);const [addressId,setAddressId]=useState('');const [street,setStreet]=useState('');const [ward,setWard]=useState('');const [date,setDate]=useState('');const [slot,setSlot]=useState('');const [requirements,setRequirements]=useState('');const [busy,setBusy]=useState(false);const [error,setError]=useState('');useEffect(()=>{(async()=>{if(!supabase)return;const {data}=await supabase.from('provider_services').select('id,title,provider_id,service_id,pricing_type,price').eq('id',serviceId).eq('is_active',true).eq('is_available',true).maybeSingle();setOffer(data);const {data:rows}=await supabase.from('addresses').select('id,address_title,ward,street_locality').order('created_at',{ascending:false});setAddresses(rows||[]);if(rows?.length)setAddressId(rows[0].id);})();},[serviceId]);const submit=async(e)=>{e.preventDefault();setError('');if(!supabase){setError('Supabase is not configured.');return;}setBusy(true);try{let selected=addressId;if(!selected){if(!street.trim()||!ward){throw new Error('Enter your street/locality and ward.');}const {data:userData}=await supabase.auth.getUser();const {data:addr,error:addrError}=await supabase.from('addresses').insert({customer_id:userData.user.id,address_title:street.trim(),street_locality:street.trim(),ward:Number(ward)}).select('id').single();if(addrError)throw addrError;selected=addr.id;}if(!offer)throw new Error('This provider service is unavailable.');const {data:userData}=await supabase.auth.getUser();const {data:booking,error:bookingError}=await supabase.from('bookings').insert({customer_id:userData.user.id,provider_id:offer.provider_id,provider_service_id:offer.id,address_id:selected,scheduled_date:date,scheduled_time_slot:slot,customer_requirements:requirements||null,status:'Pending'}).select('id,booking_code,status').single();if(bookingError)throw bookingError;sessionStorage.setItem('tanksathi-last-booking',JSON.stringify(booking));navigate('/payment/demo',{state:{booking}});}catch(err){setError(err.message||'Booking could not be submitted.');}finally{setBusy(false);}};if(!offer)return <Empty title="Provider service unavailable" detail="Return to the service page and choose an available provider."/>;return <section className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-2xl font-bold">Request a booking</h1><p className="mt-1 text-sm text-slate-500">{offer.title}</p><form onSubmit={submit} className="mt-6 space-y-4"><Field label="Saved address"><select className="field" value={addressId} onChange={e=>setAddressId(e.target.value)}><option value="">Add a new address</option>{addresses.map(a=><option key={a.id} value={a.id}>{a.address_title} · Ward {a.ward}</option>)}</select></Field>{!addressId&&<><Field label="Street / locality"><input className="field" required value={street} onChange={e=>setStreet(e.target.value)}/></Field><Field label="Ward number"><input className="field" type="number" min="1" max="50" required value={ward} onChange={e=>setWard(e.target.value)}/></Field></>}<Field label="Preferred date"><input className="field" type="date" min={new Date().toISOString().slice(0,10)} required value={date} onChange={e=>setDate(e.target.value)}/></Field><Field label="Time slot"><select className="field" required value={slot} onChange={e=>setSlot(e.target.value)}><option value="">Choose a time</option><option value="09:00-11:00">9:00 AM – 11:00 AM</option><option value="11:00-13:00">11:00 AM – 1:00 PM</option><option value="13:00-15:00">1:00 PM – 3:00 PM</option><option value="15:00-17:00">3:00 PM – 5:00 PM</option></select></Field><Field label="Additional requirements"><textarea className="field min-h-24" value={requirements} onChange={e=>setRequirements(e.target.value)} placeholder="Tank size, access instructions, etc."/></Field><Notice text={error}/><button disabled={busy} className="w-full rounded-xl bg-teal-700 px-4 py-3 font-bold text-white disabled:opacity-50">{busy?'Submitting…':'Submit booking request'}</button></form></section>}
+function DemoPaymentPage(){const location=useLocation();const booking=location.state?.booking||JSON.parse(sessionStorage.getItem('tanksathi-last-booking')||'null');return <section className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-white p-7"><div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-amber-800"><Wallet/></div><h1 className="mt-4 text-center text-2xl font-bold">Demo payment</h1><p className="mt-2 text-center text-sm leading-6 text-slate-600">This is a demonstration screen only. No QR payment is processed, no money is collected and no payment is marked as verified.</p>{booking&&<div className="mt-5 rounded-xl bg-slate-50 p-4 text-sm"><p><strong>Booking:</strong> {booking.booking_code||booking.id}</p><p className="mt-1"><strong>Status:</strong> {booking.status||'Pending'}</p></div>}<div className="mt-5 rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-center text-sm text-amber-900">Payment gateway integration is not enabled. Please wait for the provider/admin to confirm the service and price.</div><Link to="/bookings" className="mt-6 block rounded-xl bg-teal-700 px-4 py-3 text-center font-bold text-white">View my bookings</Link></section>}
+function BookingsPage(){const [rows,setRows]=useState([]);const [busy,setBusy]=useState(true);const [error,setError]=useState('');useEffect(()=>{(async()=>{if(!supabase){setBusy(false);return;}const {data,error}=await supabase.from('bookings').select('id,booking_code,status,scheduled_date,scheduled_time_slot,created_at,provider_services(title)').order('created_at',{ascending:false});setRows(data||[]);setError(error?.message||'');setBusy(false);})();},[]);return <><PageHeading title="My bookings" subtitle="Requests associated with your account."/><Notice text={error}/>{busy?<Loading/>:rows.length===0?<Empty title="No bookings yet" detail="Browse services and send your first request." action={<Link to="/services" className="font-bold text-teal-700">Browse services</Link>}/>:<div className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr>{['Booking','Service','Date','Time','Status'].map(x=><th key={x} className="px-4 py-3 font-semibold">{x}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id} className="border-t border-slate-100"><td className="px-4 py-3 font-mono text-xs">{r.booking_code}</td><td className="px-4 py-3">{r.provider_services?.title||'Service'}</td><td className="px-4 py-3">{dateText(r.scheduled_date)}</td><td className="px-4 py-3">{r.scheduled_time_slot}</td><td className="px-4 py-3"><Status value={r.status}/></td></tr>)}</tbody></table></div>}</>}
+function ProviderPage({profile}){const [rows,setRows]=useState([]);const [error,setError]=useState('');const load=async()=>{const {data,error}=await supabase.from('bookings').select('id,booking_code,status,scheduled_date,scheduled_time_slot,customer_requirements').order('created_at',{ascending:false});setRows(data||[]);setError(error?.message||'');};useEffect(()=>{load();},[]);const change=async(id,status)=>{const {error}=await supabase.from('bookings').update({status}).eq('id',id);if(error)setError(error.message);else load();};return <><PageHeading title="Provider workspace" subtitle={'Welcome, '+(profile?.full_name||'provider')+'. Manage incoming service requests.'}/><Notice text={profile?.provider_verification_status!=='approved'?'Your provider account is awaiting administrator approval. Listings and bookings are restricted until approval.':error}/><div className="space-y-3">{rows.map(r=><article key={r.id} className="rounded-xl border border-slate-200 bg-white p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-mono text-xs text-slate-500">{r.booking_code}</p><p className="mt-1 font-bold">{dateText(r.scheduled_date)} · {r.scheduled_time_slot}</p><p className="mt-1 text-sm text-slate-500">{r.customer_requirements||'No extra requirements'}</p></div><div className="flex items-center gap-2"><Status value={r.status}/>{r.status==='Pending'&&<><button onClick={()=>change(r.id,'Accepted')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Accept</button><button onClick={()=>change(r.id,'Rejected')} className="rounded-lg border px-3 py-2 text-xs font-bold">Reject</button></>}{r.status==='Accepted'&&<button onClick={()=>change(r.id,'In Progress')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Start</button>}{r.status==='In Progress'&&<button onClick={()=>change(r.id,'Completed')} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Complete</button>}</div></div></article>)}</div>{rows.length===0&&<Empty title="No booking requests" detail="Requests for your services will appear here."/>}</>}
+function AdminPage(){const [profiles,setProfiles]=useState([]);const [bookings,setBookings]=useState([]);const [error,setError]=useState('');const load=async()=>{const [p,b]=await Promise.all([supabase.from('profiles').select('id,full_name,email,role,account_status,provider_verification_status').order('created_at',{ascending:false}),supabase.from('bookings').select('id,booking_code,status,scheduled_date').order('created_at',{ascending:false})]);setProfiles(p.data||[]);setBookings(b.data||[]);setError(p.error?.message||b.error?.message||'');};useEffect(()=>{load();},[]);const approve=async(id)=>{const {error}=await supabase.from('profiles').update({provider_verification_status:'approved'}).eq('id',id);if(error)setError(error.message);else load();};return <><PageHeading title="Administration" subtitle="Overview of users, providers and service requests."/><Notice text={error}/><div className="mb-6 grid gap-4 sm:grid-cols-3">{[['Users',profiles.length,UserRound],['Providers',profiles.filter(p=>p.role==='provider').length,Wrench],['Bookings',bookings.length,CalendarDays]].map(([label,n,Icon])=><div key={label} className="rounded-xl border border-slate-200 bg-white p-5"><Icon className="text-teal-700"/><p className="mt-3 text-sm text-slate-500">{label}</p><p className="text-2xl font-bold">{n}</p></div>)}</div><h2 className="mb-3 text-lg font-bold">Provider approvals</h2><div className="space-y-2">{profiles.filter(p=>p.role==='provider').map(p=><div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4"><div><p className="font-semibold">{p.full_name}</p><p className="text-xs text-slate-500">{p.email} · {p.provider_verification_status}</p></div>{p.provider_verification_status!=='approved'&&<button onClick={()=>approve(p.id)} className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white">Approve provider</button>}</div>)}</div><h2 className="mb-3 mt-8 text-lg font-bold">Recent bookings</h2><div className="space-y-2">{bookings.map(b=><div key={b.id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 text-sm"><span className="font-mono">{b.booking_code}</span><span>{dateText(b.scheduled_date)}</span><Status value={b.status}/></div>)}</div></>}
+function Status({value}){const tone=value==='Completed'?'bg-emerald-50 text-emerald-700':value==='Rejected'||value==='Cancelled'?'bg-red-50 text-red-700':value==='Pending'?'bg-amber-50 text-amber-800':'bg-sky-50 text-sky-700';return <span className={'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold '+tone}>{value}</span>}
+function PageHeading({title,subtitle}){return <div className="mb-6"><h1 className="text-3xl font-bold tracking-tight">{title}</h1><p className="mt-2 text-slate-500">{subtitle}</p></div>}
+function Notice({text}){return text?<p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{text}</p>:null}
+function Loading(){return <div className="py-16 text-center text-sm text-slate-500"><Activity className="mx-auto mb-3 animate-pulse text-teal-700"/>Loading…</div>}
+function Empty({title,detail,action}){return <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><CheckCircle2 className="mx-auto mb-3 text-slate-400"/><h2 className="font-bold">{title}</h2><p className="mt-2 text-sm text-slate-500">{detail}</p>{action&&<div className="mt-4">{action}</div>}</div>}
+function NotFound(){return <Empty title="Page not found" detail="The page you requested does not exist." action={<Link to="/" className="font-bold text-teal-700">Return home</Link>}/>}
 
-const ProviderServicesPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">My Services</h2>
-      <p className="text-light-on-surface-variant">Manage your service offerings.</p>
-    </div>
-  </section>
-);
-
-const ProviderEarningsPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Earnings Overview</h2>
-      <p className="text-light-on-surface-variant">Earnings tracking coming soon.</p>
-    </div>
-  </section>
-);
-
-const ProviderProfilePage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Provider Profile</h2>
-      <p className="text-light-on-surface-variant">Profile management coming soon.</p>
-    </div>
-  </section>
-);
-
-/* ============================================================
-   ADMIN PAGES (skeleton)
-   ==========================================================*/
-
-const AdminDashboard = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Admin Dashboard</h2>
-      <p className="text-light-on-surface-variant">Admin features coming soon.</p>
-    </div>
-  </section>
-);
-
-const AdminUsersPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">User Management</h2>
-      <p className="text-light-on-surface-variant">User management coming soon.</p>
-    </div>
-  </section>
-);
-
-const AdminProvidersPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Provider Verification</h2>
-      <p className="text-light-on-surface-variant">Provider verification coming soon.</p>
-    </div>
-  </section>
-);
-
-const AdminBookingsPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Booking Monitoring</h2>
-      <p className="text-light-on-surface-variant">Booking monitoring coming soon.</p>
-    </div>
-  </section>
-);
-
-const AdminPaymentsPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Payment Monitoring</h2>
-      <p className="text-light-on-surface-variant">Payment monitoring coming soon.</p>
-    </div>
-  </section>
-);
-
-const AdminServicesPage = () => (
-  <section className="py-12">
-    <div className="max-w-2xl mx-auto text-center">
-      <h2 className="font-headline text-2xl font-bold text-brand-navy mb-4">Service Management</h2>
-      <p className="text-light-on-surface-variant">Service management coming soon.</p>
-    </div>
-  </section>
-);
-
-/* ============================================================
-   DUMMY ERROR STATE FOR undefined routes
-   ==========================================================*/
-
-const NotFoundPage = () => (
-  <section className="min-h-screen bg-light-surface py-12">
-    <div className="max-w-2xl mx-auto p-4 text-center">
-      <h2 className="font-headline text-3xl font-bold text-brand-navy mb-4">Page Not Found</h2>
-      <p className="text-light-on-surface-variant">The page you are looking for does not exist.</p>
-      <Link to="/" className="bg-brand-navy text-light-on-primary px-4 py-2 rounded-md font-medium">
-        Go to Home
-      </Link>
-    </div>
-  </section>
-);
+export default App;
