@@ -4,6 +4,16 @@ import { Activity, CalendarDays, CheckCircle2, ChevronRight, Droplets, LogOut, M
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase.js';
 
 const BRAND = 'TankSathi';
+
+function CookieNotice() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => { setVisible(localStorage.getItem('tanksathi-storage-notice') !== 'dismissed'); }, []);
+  if (!visible) return null;
+  return <aside role="dialog" aria-label="Essential storage notice" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-4 shadow-2xl sm:flex sm:items-center sm:justify-between sm:gap-5">
+    <div><p className="font-semibold text-slate-900">Essential storage notice</p><p className="mt-1 text-sm text-slate-600">TankSathi uses browser storage to keep your sign-in session working. No advertising or analytics trackers are enabled in this build.</p><a className="mt-1 inline-block text-xs font-semibold text-teal-700 underline" href={import.meta.env.BASE_URL + "privacy.html"}>Privacy policy</a></div>
+    <button type="button" onClick={() => { localStorage.setItem('tanksathi-storage-notice','dismissed'); setVisible(false); }} className="mt-3 min-h-10 shrink-0 rounded-lg bg-teal-700 px-4 text-sm font-semibold text-white sm:mt-0">Got it</button>
+  </aside>;
+}
 const money = (value) => value == null ? 'Quotation' : new Intl.NumberFormat('en-NP', { style: 'currency', currency: 'NPR', maximumFractionDigits: 0 }).format(Number(value));
 const dateText = (value) => value ? new Date(value).toLocaleDateString('en-NP', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
 
@@ -81,7 +91,8 @@ function AppShell() {
         <Route path="*" element={<NotFound/>}/>
       </Routes>
     </main>
-    <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>© {new Date().getFullYear()} TankSathi · Biratnagar, Nepal</span><span>Reliable home maintenance, made simpler.</span></div></footer>
+    <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6"><span>© {new Date().getFullYear()} TankSathi · Biratnagar, Nepal</span><span>Reliable home maintenance, made simpler.</span><nav className="flex gap-4"><a className="hover:text-teal-700" href={import.meta.env.BASE_URL + "privacy.html"}>Privacy</a><a className="hover:text-teal-700" href={import.meta.env.BASE_URL + "terms.html"}>Terms</a></nav></div></footer>
+    <CookieNotice />
   </div>;
 }
 
