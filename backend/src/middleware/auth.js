@@ -6,12 +6,8 @@ function extractBearerToken(authHeader) {
     return null;
   }
 
-  const [scheme, token] = authHeader.split(' ');
-  if (scheme?.toLowerCase() !== 'bearer' || !token) {
-    return null;
-  }
-
-  return token.trim();
+  const match = authHeader.trim().match(/^Bearer\s+(\S+)$/i);
+  return match ? match[1] : null;
 }
 
 /**
