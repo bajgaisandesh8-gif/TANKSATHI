@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bajgaisandesh8-gif.github.io/TANKSATHI/sitemap.xml
