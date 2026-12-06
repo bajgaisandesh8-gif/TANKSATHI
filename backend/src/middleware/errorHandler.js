@@ -16,7 +16,7 @@ export function notFoundHandler(req, res) {
     success: false,
     error: {
       code: 'NOT_FOUND',
-      message: `Route ${req.method} ${req.originalUrl} not found`,
+      message: `Route ${req.method} ${req.path} not found`,
     },
   });
 }
