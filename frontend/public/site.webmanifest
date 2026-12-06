@@ -1,0 +1,18 @@
+{
+  "name": "TankSathi",
+  "short_name": "TankSathi",
+  "description": "Book water tank cleaning and home maintenance services in Nepal.",
+  "start_url": "/TANKSATHI/",
+  "scope": "/TANKSATHI/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/TANKSATHI/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
