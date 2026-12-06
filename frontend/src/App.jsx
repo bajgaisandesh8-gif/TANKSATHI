@@ -64,18 +64,18 @@ function AppShell() {
     ...(role === 'admin' ? [['Admin', '/admin']] : []),
   ];
 
-  return <div className="min-h-screen bg-slate-50 text-slate-900">
+  return <div className="min-h-screen bg-slate-50 text-slate-900">\n    <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-teal-800 focus:shadow-lg">Skip to main content</a>
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl tracking-tight text-slate-900"><span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-700 text-white"><Droplets size={21}/></span>Tank<span className="text-teal-700">Sathi</span></Link>
         <nav className="hidden items-center gap-6 md:flex">{nav.map(([label, href]) => <Link key={href} to={href} className="text-sm font-medium text-slate-600 hover:text-teal-700">{label}</Link>)}</nav>
         <div className="hidden items-center gap-3 md:flex">{session ? <><span className="text-sm text-slate-500">{profile?.full_name || session.user.email}</span><button onClick={signOut} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50"><LogOut size={15}/> Sign out</button></> : <><Link to="/login" className="text-sm font-semibold text-slate-700">Log in</Link><Link to="/register" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Get started</Link></>}</div>
-        <button aria-label="Toggle navigation" className="md:hidden" onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X/> : <Menu/>}</button>
+        <button type="button" aria-label="Toggle navigation" aria-expanded={mobileOpen} aria-controls="mobile-navigation" className="md:hidden" onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X/> : <Menu/>}</button>
       </div>
-      {mobileOpen && <div className="border-t border-slate-100 px-4 py-3 md:hidden"><div className="flex flex-col gap-3">{nav.map(([label, href]) => <Link key={href} to={href} className="py-1 text-sm font-medium">{label}</Link>)}{session ? <button onClick={signOut} className="text-left text-sm">Sign out</button> : <Link to="/login">Log in</Link>}</div></div>}
+      {mobileOpen && <div id="mobile-navigation" className="border-t border-slate-100 px-4 py-3 md:hidden"><div className="flex flex-col gap-3">{nav.map(([label, href]) => <Link key={href} to={href} className="py-1 text-sm font-medium">{label}</Link>)}{session ? <button onClick={signOut} className="text-left text-sm">Sign out</button> : <Link to="/login">Log in</Link>}</div></div>}
     </header>
     {!isSupabaseConfigured && <div className="mx-auto mt-4 max-w-7xl px-4"><div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Setup required:</strong> {supabaseConfigError}. Public pages work, but account and booking features need the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY build variables in GitHub Actions.</div></div>}
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+    <main id="main-content" tabIndex="-1" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <Routes>
         <Route path="/" element={<HomePage/>}/>
         <Route path="/about" element={<AboutPage/>}/>
